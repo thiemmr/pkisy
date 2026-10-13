@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FAF6ED" />
+    <script>
+      // Restore the selected theme before the first paint.
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem("piksy:theme") === "dark" ? "dark" : "light";
+      } catch {
+        document.documentElement.dataset.theme = "light";
+      }
+      if (document.documentElement.dataset.theme === "dark") {
+        document.querySelector('meta[name="theme-color"]').content = "#0B1025";
+      }
+    </script>
+    <meta
+      name="description"
+      content="Turn any idea into a game. Describe your group, occasion and theme, then invite friends and play together."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=piksy-artwork" />
+    <title>Piksy · Social games for any group</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

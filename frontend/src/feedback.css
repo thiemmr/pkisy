@@ -1,0 +1,98 @@
+.settings-feedback {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 18px;
+  padding: 14px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+}
+.settings-feedback:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+.feedback-dialog {
+  width: 440px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100svh - 32px);
+  margin: auto;
+  padding: 30px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 24px 80px var(--dialog-shadow);
+}
+.feedback-dialog::backdrop {
+  background: var(--dialog-backdrop);
+  backdrop-filter: blur(3px);
+}
+.feedback-dialog h2 {
+  margin: 0 32px 24px 0;
+  font-size: 23px;
+}
+.feedback-dialog form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.feedback-dialog label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.feedback-dialog textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: vertical;
+  min-height: 120px;
+  max-height: 40svh;
+}
+.feedback-dialog textarea:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.feedback-dialog textarea::placeholder {
+  color: var(--muted);
+}
+.feedback-dialog input {
+  margin-bottom: 10px;
+}
+.feedback-dialog textarea + label {
+  margin-top: 10px;
+}
+.feedback-dialog .error-note {
+  margin: 0;
+}
+.feedback-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  text-align: center;
+  padding: 12px 0;
+}
+.feedback-success > svg {
+  color: var(--ink);
+}
+@media (max-width: 640px) {
+  .feedback-dialog {
+    padding: 25px 20px;
+  }
+  .feedback-dialog h2 {
+    font-size: 21px;
+  }
+}

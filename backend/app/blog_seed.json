@@ -1,0 +1,206 @@
+[
+  {
+    "slug": "turn-an-idea-into-a-game",
+    "theme": "yellow",
+    "category": [
+      "Getting started",
+      "开始玩",
+      "はじめに",
+      "시작하기"
+    ],
+    "title": [
+      "A better game starts with your idea",
+      "好玩的游戏，从一个想法开始",
+      "アイデアから、楽しいゲームへ",
+      "재미있는 게임은 아이디어에서 시작해요"
+    ],
+    "description": [
+      "Who you're with, what you're imagining, and the mood you want. That's a good place to start.",
+      "和谁玩、玩什么主题、想要什么氛围——说清这三件事就够了。",
+      "誰と、どんなテーマで、どんな雰囲気で遊びたいか。それが出発点です。",
+      "누구와, 어떤 주제로, 어떤 분위기에서 놀고 싶은지 알려주세요."
+    ],
+    "sections": [
+      {
+        "title": [
+          "Start with your people",
+          "先说说你们是谁",
+          "誰と遊ぶかを伝える",
+          "함께할 사람들을 소개해 주세요"
+        ],
+        "body": [
+          "Roommates who've shared a kitchen for years have different stories from teammates meeting for the first time. Describe the group, how many people are playing, and how you know each other. You don't need anyone's full name or personal details.",
+          "认识多年的室友和刚见面的同事，有不同的共同话题。告诉我们有几个人、你们是什么关系，就能让游戏更贴近这群人。不需要填写全名或其他个人信息。",
+          "長年のルームメイトと初対面の同僚では、話題が違います。人数と関係を教えると、そのグループに合うゲームに近づきます。本名や個人情報は必要ありません。",
+          "오래된 룸메이트와 처음 만나는 동료는 함께 나눌 이야기가 달라요. 인원과 관계를 알려주면 모임에 더 잘 맞는 게임이 돼요. 실명이나 개인정보는 필요 없어요."
+        ]
+      },
+      {
+        "title": [
+          "Give it a theme and a mood",
+          "加上主题和氛围",
+          "テーマと雰囲気を添える",
+          "주제와 분위기를 더해 주세요"
+        ],
+        "body": [
+          "A road trip, life after graduation, or opening a café together can all be starting points. Add a mood such as relaxed, playful, or thoughtful. Describe the experience you want; Piksy finds a way to play from your input, so you can skip studying the modes first.",
+          "旅行、毕业后的生活、一起开咖啡店，都可以成为主题。再加上轻松、幽默或温暖这样的氛围。描述你想要的体验即可，Piksy 会根据输入匹配玩法，无需提前研究模式。",
+          "旅行、卒業後の生活、一緒にカフェを開くことなどがテーマになります。気軽、ユーモラス、温かいといった雰囲気も添えましょう。Piksyが入力に合う遊び方を見つけるので、先にモードを調べる必要はありません。",
+          "여행, 졸업 후 생활, 함께 카페 열기 모두 주제가 될 수 있어요. 편안함, 유쾌함, 따뜻함 같은 분위기도 더해 보세요. Piksy가 입력에 맞는 방식을 찾으니 모드를 먼저 공부할 필요 없어요."
+        ]
+      },
+      {
+        "title": [
+          "Set the pace",
+          "说明想玩多长",
+          "遊ぶペースを決める",
+          "게임의 길이를 정해 주세요"
+        ],
+        "body": [
+          "If you have a question count in mind, include it in your description. Eight questions is a simple starting point. After your game takes shape, review the overview, create the room, and share its link with your group.",
+          "如果有想要的题目数量，也一起写进去。第一次可以从 8 道题开始。游戏准备好后，确认概要、创建房间，再把链接分享给伙伴。",
+          "希望する問題数があれば、説明に含めましょう。初めてなら8問から始められます。ゲームができたら概要を確認し、ルームを作ってリンクをみんなに送りましょう。",
+          "원하는 질문 수가 있다면 설명에 함께 적어주세요. 처음에는 8개로 시작해 보세요. 게임이 준비되면 개요를 확인하고 방을 만든 뒤 링크를 공유하세요."
+        ]
+      }
+    ],
+    "example": [
+      "We're 4 college roommates who've known each other for 5 years. Create a social game about life after graduation with 8 questions and a relaxed, humorous vibe.",
+      "我们是 4 位认识 5 年的大学室友，想玩毕业后生活主题的社交游戏，生成 8 道题，氛围轻松幽默。",
+      "知り合って5年になる大学のルームメイト4人で、卒業後の生活をテーマに遊びたいです。問題は8問、気軽でユーモラスな雰囲気にしてください。",
+      "우리는 5년 지기 대학 룸메이트 4명이에요. 졸업 후 생활을 주제로 질문 8개, 편안하고 유쾌한 분위기의 게임을 만들어 주세요."
+    ]
+  },
+  {
+    "slug": "an-easy-game-night-with-friends",
+    "theme": "pink",
+    "category": [
+      "Game nights",
+      "聚会灵感",
+      "ゲーム会",
+      "모임 아이디어"
+    ],
+    "title": [
+      "Less planning. More playing together.",
+      "少一点准备，多一点一起玩",
+      "準備は少なく、楽しむ時間は多く。",
+      "준비는 가볍게, 함께하는 재미는 크게"
+    ],
+    "description": [
+      "A simple plan for getting everyone into the room and leaving space for the unexpected.",
+      "从分享链接到揭晓结果，用一场小游戏开启聚会。",
+      "リンクの共有から結果発表まで、小さなゲームで集まりを始めよう。",
+      "링크 공유부터 결과 공개까지, 작은 게임으로 모임을 시작해 보세요."
+    ],
+    "sections": [
+      {
+        "title": [
+          "Choose a shared starting point",
+          "找一个共同话题",
+          "共通の話題から始める",
+          "함께 나눌 주제로 시작하세요"
+        ],
+        "body": [
+          "You don't need a big occasion. Tonight's dinner, an upcoming trip, or a familiar group habit can give your game a theme. Keep the first round light, especially when some people haven't met before.",
+          "不需要特别隆重的场合。今晚的晚餐、下一次旅行，或者大家熟悉的日常，都能成为主题。如果有人刚认识，第一局就轻松一点。",
+          "特別なイベントでなくても大丈夫。今夜の食事、次の旅行、みんなの日常がテーマになります。初対面の人がいるときは、最初の一回を気軽なものにしましょう。",
+          "특별한 날이 아니어도 괜찮아요. 오늘 저녁, 다음 여행, 익숙한 일상이 주제가 될 수 있어요. 처음 만나는 사람이 있다면 첫 게임은 가볍게 시작하세요."
+        ]
+      },
+      {
+        "title": [
+          "Share one room link",
+          "分享同一个房间链接",
+          "ひとつのルームリンクを共有する",
+          "같은 방 링크를 공유하세요"
+        ],
+        "body": [
+          "Once you've created a room, send its link to the group. Friends can join with a nickname. Check that everyone is in before the host starts, then let each person answer at their own pace.",
+          "创建房间后，把链接发到群里。朋友填写昵称就能加入。房主确认大家都进来后再开始，每个人按自己的节奏答题。",
+          "ルームを作ったら、リンクをグループに送ります。友達はニックネームで参加できます。ホストは全員の参加を確認してから開始し、それぞれのペースで答えましょう。",
+          "방을 만든 뒤 모임에 링크를 보내세요. 친구들은 닉네임으로 참여할 수 있어요. 방장은 모두 들어왔는지 확인하고 시작하세요. 각자 자기 속도로 답하면 돼요."
+        ]
+      },
+      {
+        "title": [
+          "Let the results start a conversation",
+          "让结果成为聊天的开始",
+          "結果から会話を広げる",
+          "결과로 이야기를 시작해 보세요"
+        ],
+        "body": [
+          "When the round ends, leave a little time for everyone's reactions. Ask which result surprised them or reminded them of a story. Treat the result as something to talk about together, rather than a serious judgment of anyone.",
+          "一局结束后，留点时间听听大家的反应。哪个结果最意外？想起了哪件趣事？把结果当作一起聊天的引子，不必认真地给谁下定义。",
+          "終わったら、みんなの反応を聞く時間を作りましょう。意外だった結果や、思い出したエピソードを話してみて。結果は誰かを決めつけるものではなく、会話のきっかけです。",
+          "게임이 끝나면 서로의 반응을 나눠보세요. 어떤 결과가 의외였는지, 어떤 추억이 떠올랐는지 물어보세요. 결과는 누군가를 단정하기보다 함께 이야기할 소재로 즐기면 돼요."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "find-a-new-side-of-your-group",
+    "theme": "blue",
+    "category": [
+      "Playing together",
+      "互动小贴士",
+      "一緒に遊ぶヒント",
+      "함께하는 팁"
+    ],
+    "title": [
+      "You know your friends. What might surprise you?",
+      "很熟的朋友，也有新的一面",
+      "よく知る友達にも、意外な一面。",
+      "익숙한 친구에게도 새로운 모습이 있어요"
+    ],
+    "description": [
+      "Different questions open different conversations, from everyday habits to imaginary adventures.",
+      "从日常习惯到想象中的冒险，用不同的问题聊出新话题。",
+      "日常の習慣から空想の冒険まで、質問が変われば会話も変わります。",
+      "일상 습관부터 상상 속 모험까지, 질문이 달라지면 이야기도 달라져요."
+    ],
+    "sections": [
+      {
+        "title": [
+          "Start with the everyday",
+          "从日常小事开始",
+          "身近なことから始める",
+          "일상의 작은 일부터 시작하세요"
+        ],
+        "body": [
+          "A favourite meal or an ideal weekend can be more interesting than a grand question. When you want to see how well two people know each other, describe that in your idea. Small preferences can reveal which details you've noticed, and which ones you've missed.",
+          "喜欢的晚餐、理想的周末，有时比宏大的问题更有意思。想看看两个人有多了解彼此，就把这个想法写进去。小小的偏好，能让你发现平时注意到和忽略了哪些细节。",
+          "好きな夕食や理想の週末は、大きな質問より面白いこともあります。二人がお互いをどれだけ知っているか試したいなら、そのアイデアを伝えてみて。小さな好みから、気づいていたことや見逃していたことが見えてきます。",
+          "좋아하는 저녁 메뉴나 이상적인 주말이 큰 질문보다 재미있을 때도 있어요. 두 사람이 서로를 얼마나 아는지 궁금하다면 그렇게 설명해 보세요. 작은 취향에서 눈여겨본 것과 놓친 것을 발견할 수 있어요."
+        ]
+      },
+      {
+        "title": [
+          "Try a little imagination",
+          "加一点想象力",
+          "想像を少し加える",
+          "상상력을 조금 더해 보세요"
+        ],
+        "body": [
+          "What if your friends ran a café, sailed a ship, or started a company together? A shared imaginary setting can make familiar personalities feel fresh. Describe the setting and your group, and see what kind of game takes shape.",
+          "如果你们一起开咖啡店、驾驶一艘船，或者一起创业，会怎样？共同的想象场景，能让熟悉的性格显得新鲜。描述场景和你们的关系，看看会遇到怎样的游戏。",
+          "みんなでカフェを開いたり、船に乗ったり、起業したりしたら？架空の舞台で、見慣れた個性も新鮮に感じられます。場面とグループを伝えて、どんなゲームになるか見てみましょう。",
+          "친구들과 카페를 열거나, 배를 운항하거나, 창업한다면 어떨까요? 상상 속 상황은 익숙한 성격을 새롭게 보게 해줘요. 상황과 관계를 설명하고 어떤 게임이 나오는지 살펴보세요."
+        ]
+      },
+      {
+        "title": [
+          "Keep curiosity kind",
+          "好奇，也照顾彼此",
+          "好奇心に思いやりを添える",
+          "호기심에 배려를 더해 주세요"
+        ],
+        "body": [
+          "Keep the theme comfortable for the people in the room. You can ask for warm, lighthearted questions and avoid sensitive subjects in your description. The best follow-up is often simply, 'What made you think of that?' Give people room to tell their own story.",
+          "选大家都自在的主题，也可以在描述里说明希望温暖、轻松，避开敏感话题。揭晓后，一句“你怎么想到这个的？”往往就能打开话匣子。让每个人自己讲自己的故事。",
+          "みんなが安心して楽しめるテーマにしましょう。温かく気軽な質問にして、繊細な話題を避けたいと説明することもできます。結果の後は「どうしてそう思ったの？」と聞いて、本人の話に耳を傾けてみましょう。",
+          "모두 편하게 즐길 주제를 골라주세요. 설명에 따뜻하고 가벼운 질문을 원하며 민감한 주제는 피하고 싶다고 적어도 좋아요. 결과 뒤에 '왜 그렇게 생각했어?'라고 물어보세요. 각자 자기 이야기를 할 시간을 주세요."
+        ]
+      }
+    ]
+  }
+]

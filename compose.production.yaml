@@ -1,0 +1,99 @@
+name: piksy
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: most_likely
+      POSTGRES_USER: game
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a private PostgreSQL password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U game -d most_likely"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *logging
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *logging
+
+  app:
+    build: .
+    init: true
+    restart: unless-stopped
+    env_file: ${PIKSY_ENV_FILE:-.env.production}
+    environment:
+      DATABASE_URL: postgresql+psycopg://game:${POSTGRES_PASSWORD:?Set a private PostgreSQL password}@postgres:5432/most_likely
+      REDIS_URL: redis://redis:6379/0
+      ALLOWED_ORIGINS: https://${PIKSY_DOMAIN:?Set your public domain}
+      AUTH_COOKIE_SECURE: "true"
+      GOOGLE_REDIRECT_URI: https://${PIKSY_DOMAIN:?Set your public domain}/api/auth/google/callback
+      # The current implementation only supports Sandbox. Keep public
+      # purchases closed until Live payments have been implemented and tested.
+      PADDLE_ENV: sandbox
+      PADDLE_API_KEY: ""
+      PADDLE_CLIENT_TOKEN: ""
+      PADDLE_WEBHOOK_SECRET: ""
+      PADDLE_GAME_PACK_PRICE_ID: ""
+      PADDLE_PLUS_MONTHLY_PRICE_ID: ""
+    command:
+      - uvicorn
+      - app.main:app
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8000"
+      - --proxy-headers
+      - --forwarded-allow-ips=*
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,sys,urllib.request; r=urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5); sys.exit(0 if json.load(r).get('status') == 'ok' else 1)"]
+      interval: 15s
+      timeout: 6s
+      start_period: 30s
+      retries: 5
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    logging: *logging
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      PIKSY_DOMAIN: ${PIKSY_DOMAIN:?Set your public domain}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+    logging: *logging
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:

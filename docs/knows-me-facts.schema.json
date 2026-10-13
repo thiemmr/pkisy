@@ -1,0 +1,232 @@
+{
+  "$defs": {
+    "EvidenceFact": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "participant_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Participant Id"
+        },
+        "private": {
+          "title": "Private",
+          "type": "boolean"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "question_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Question Id"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "participant_id",
+        "private",
+        "text"
+      ],
+      "title": "EvidenceFact",
+      "type": "object"
+    },
+    "KnowledgePerson": {
+      "additionalProperties": false,
+      "properties": {
+        "participant_id": {
+          "title": "Participant Id",
+          "type": "string"
+        },
+        "nickname": {
+          "title": "Nickname",
+          "type": "string"
+        },
+        "subject_participant_id": {
+          "title": "Subject Participant Id",
+          "type": "string"
+        },
+        "subject_nickname": {
+          "title": "Subject Nickname",
+          "type": "string"
+        },
+        "knowledge_of_other": {
+          "$ref": "#/$defs/KnowledgeScore"
+        },
+        "categories": {
+          "additionalProperties": {
+            "$ref": "#/$defs/KnowledgeScore"
+          },
+          "title": "Categories",
+          "type": "object"
+        },
+        "best_categories": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Best Categories",
+          "type": "array"
+        },
+        "weakest_categories": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Weakest Categories",
+          "type": "array"
+        }
+      },
+      "required": [
+        "participant_id",
+        "nickname",
+        "subject_participant_id",
+        "subject_nickname",
+        "knowledge_of_other",
+        "categories",
+        "best_categories",
+        "weakest_categories"
+      ],
+      "title": "KnowledgePerson",
+      "type": "object"
+    },
+    "KnowledgeScore": {
+      "additionalProperties": false,
+      "properties": {
+        "correct": {
+          "minimum": 0,
+          "title": "Correct",
+          "type": "integer"
+        },
+        "total": {
+          "minimum": 1,
+          "title": "Total",
+          "type": "integer"
+        },
+        "ratio": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Ratio",
+          "type": "number"
+        }
+      },
+      "required": [
+        "correct",
+        "total",
+        "ratio"
+      ],
+      "title": "KnowledgeScore",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "room_id": {
+      "title": "Room Id",
+      "type": "string"
+    },
+    "facts_version": {
+      "title": "Facts Version",
+      "type": "string"
+    },
+    "game": {
+      "additionalProperties": true,
+      "title": "Game",
+      "type": "object"
+    },
+    "game_mode": {
+      "title": "Game Mode",
+      "type": "string"
+    },
+    "participant_count": {
+      "title": "Participant Count",
+      "type": "integer"
+    },
+    "question_count": {
+      "title": "Question Count",
+      "type": "integer"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/EvidenceFact"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "participants": {
+      "items": {
+        "$ref": "#/$defs/KnowledgePerson"
+      },
+      "title": "Participants",
+      "type": "array"
+    },
+    "categories": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Categories",
+      "type": "array"
+    },
+    "mutual_matches": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Mutual Matches",
+      "type": "array"
+    },
+    "mutual_misses": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Mutual Misses",
+      "type": "array"
+    },
+    "largest_gaps": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Largest Gaps",
+      "type": "array"
+    }
+  },
+  "required": [
+    "room_id",
+    "facts_version",
+    "game",
+    "game_mode",
+    "participant_count",
+    "question_count",
+    "evidence",
+    "participants",
+    "categories",
+    "mutual_matches",
+    "mutual_misses",
+    "largest_gaps"
+  ],
+  "title": "KnowsMeFacts",
+  "type": "object"
+}

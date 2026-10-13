@@ -1,0 +1,72 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: most_likely
+      POSTGRES_USER: game
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-game-only}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U game -d most_likely"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://game:${POSTGRES_PASSWORD:-local-game-only}@postgres:5432/most_likely
+      REDIS_URL: redis://redis:6379/0
+      AI_BASE_URL: ${AI_BASE_URL:-https://api.deepseek.com}
+      AI_MODEL: ${AI_MODEL:-deepseek-flash}
+      AI_API_STYLE: ${AI_API_STYLE:-responses}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-45}
+      AI_TOTAL_TIMEOUT_SECONDS: ${AI_TOTAL_TIMEOUT_SECONDS:-100}
+      AI_ANALYSIS_TIMEOUT_SECONDS: ${AI_ANALYSIS_TIMEOUT_SECONDS:-60}
+      AI_BACKUP_BASE_URL: ${AI_BACKUP_BASE_URL:-}
+      AI_BACKUP_MODEL: ${AI_BACKUP_MODEL:-}
+      AI_BACKUP_API_KEY: ${AI_BACKUP_API_KEY:-}
+      AI_BACKUP_API_STYLE: ${AI_BACKUP_API_STYLE:-responses}
+      AI_BACKUP_TIMEOUT_SECONDS: ${AI_BACKUP_TIMEOUT_SECONDS:-30}
+      AI_FAILOVER_TIMEOUT_SECONDS: ${AI_FAILOVER_TIMEOUT_SECONDS:-25}
+      AI_FAILOVER_COOLDOWN_SECONDS: ${AI_FAILOVER_COOLDOWN_SECONDS:-60}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8000,http://127.0.0.1:8000}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8000/api/auth/google/callback}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-true}
+      AUTH_EMAIL_DELIVERY: ${AUTH_EMAIL_DELIVERY:-disabled}
+      EMAIL_CODE_SECRET: ${EMAIL_CODE_SECRET:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM: ${RESEND_FROM:-}
+      FEEDBACK_TO: ${FEEDBACK_TO:-}
+      ADMIN_USER_IDS: ${ADMIN_USER_IDS:-}
+      PADDLE_ENV: ${PADDLE_ENV:?Set PADDLE_ENV to sandbox}
+      PADDLE_API_KEY: ${PADDLE_API_KEY:-}
+      PADDLE_CLIENT_TOKEN: ${PADDLE_CLIENT_TOKEN:-}
+      PADDLE_WEBHOOK_SECRET: ${PADDLE_WEBHOOK_SECRET:-}
+      PADDLE_GAME_PACK_PRICE_ID: ${PADDLE_GAME_PACK_PRICE_ID:-}
+      PADDLE_PLUS_MONTHLY_PRICE_ID: ${PADDLE_PLUS_MONTHLY_PRICE_ID:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_TLS: ${SMTP_TLS:-starttls}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+volumes:
+  postgres_data:

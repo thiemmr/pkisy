@@ -1,0 +1,196 @@
+{
+  "$defs": {
+    "EvidenceFact": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "participant_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Participant Id"
+        },
+        "private": {
+          "title": "Private",
+          "type": "boolean"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "question_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Question Id"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "participant_id",
+        "private",
+        "text"
+      ],
+      "title": "EvidenceFact",
+      "type": "object"
+    },
+    "ProfilePerson": {
+      "additionalProperties": false,
+      "properties": {
+        "participant_id": {
+          "title": "Participant Id",
+          "type": "string"
+        },
+        "nickname": {
+          "title": "Nickname",
+          "type": "string"
+        },
+        "raw_dimensions": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Raw Dimensions",
+          "type": "object"
+        },
+        "dimensions": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Dimensions",
+          "type": "object"
+        },
+        "top_dimensions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Top Dimensions",
+          "type": "array"
+        },
+        "lowest_dimensions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Lowest Dimensions",
+          "type": "array"
+        },
+        "relative_ranks": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Relative Ranks",
+          "type": "object"
+        }
+      },
+      "required": [
+        "participant_id",
+        "nickname",
+        "raw_dimensions",
+        "dimensions",
+        "top_dimensions",
+        "lowest_dimensions",
+        "relative_ranks"
+      ],
+      "title": "ProfilePerson",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "room_id": {
+      "title": "Room Id",
+      "type": "string"
+    },
+    "facts_version": {
+      "title": "Facts Version",
+      "type": "string"
+    },
+    "game": {
+      "additionalProperties": true,
+      "title": "Game",
+      "type": "object"
+    },
+    "game_mode": {
+      "title": "Game Mode",
+      "type": "string"
+    },
+    "participant_count": {
+      "title": "Participant Count",
+      "type": "integer"
+    },
+    "question_count": {
+      "title": "Question Count",
+      "type": "integer"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/EvidenceFact"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "participants": {
+      "items": {
+        "$ref": "#/$defs/ProfilePerson"
+      },
+      "title": "Participants",
+      "type": "array"
+    },
+    "dimension_definitions": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Dimension Definitions",
+      "type": "array"
+    },
+    "dimension_ranges": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "type": "integer"
+        },
+        "type": "object"
+      },
+      "title": "Dimension Ranges",
+      "type": "object"
+    },
+    "group_patterns": {
+      "additionalProperties": true,
+      "title": "Group Patterns",
+      "type": "object"
+    }
+  },
+  "required": [
+    "room_id",
+    "facts_version",
+    "game",
+    "game_mode",
+    "participant_count",
+    "question_count",
+    "evidence",
+    "participants",
+    "dimension_definitions",
+    "dimension_ranges",
+    "group_patterns"
+  ],
+  "title": "RoleTestFacts",
+  "type": "object"
+}

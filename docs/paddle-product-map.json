@@ -1,0 +1,9 @@
+{
+  "environment": "sandbox",
+  "api_base_url": "https://sandbox-api.paddle.com",
+  "verified_at": "2026-09-30T15:33:23.630049+00:00",
+  "PADDLE_GAME_PACK_PRODUCT_ID": "pro_01m3semvfwrmffyxwp87t63f4a",
+  "PADDLE_GAME_PACK_PRICE_ID": "pri_01m3semwv92tr7t1qs0937jb3t",
+  "PADDLE_PLUS_PRODUCT_ID": "pro_01m3semyac1g76kqff79yc33pz",
+  "PADDLE_PLUS_MONTHLY_PRICE_ID": "pri_01m3sen0f8t2s900h13pb4scjt"
+}

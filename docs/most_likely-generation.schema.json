@@ -1,0 +1,151 @@
+{
+  "$defs": {
+    "GeneratedQuestion": {
+      "additionalProperties": false,
+      "properties": {
+        "order": {
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Order",
+          "type": "integer"
+        },
+        "content": {
+          "maxLength": 240,
+          "minLength": 8,
+          "title": "Content",
+          "type": "string"
+        },
+        "type": {
+          "const": "player_vote",
+          "default": "player_vote",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "order",
+        "content"
+      ],
+      "title": "GeneratedQuestion",
+      "type": "object"
+    },
+    "VoteConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "min_players": {
+          "const": 2,
+          "default": 2,
+          "title": "Min Players",
+          "type": "integer"
+        },
+        "max_players": {
+          "default": 20,
+          "maximum": 20,
+          "minimum": 2,
+          "title": "Max Players",
+          "type": "integer"
+        }
+      },
+      "title": "VoteConfig",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "description": {
+      "maxLength": 280,
+      "minLength": 1,
+      "title": "Description",
+      "type": "string"
+    },
+    "theme": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Theme",
+      "type": "string"
+    },
+    "relationship": {
+      "anyOf": [
+        {
+          "enum": [
+            "couple",
+            "roommates",
+            "classmates",
+            "coworkers",
+            "close_friends"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Relationship"
+    },
+    "tone": {
+      "enum": [
+        "funny",
+        "casual",
+        "friendly",
+        "chaotic",
+        "warm"
+      ],
+      "title": "Tone",
+      "type": "string"
+    },
+    "question_count": {
+      "maximum": 20,
+      "minimum": 6,
+      "title": "Question Count",
+      "type": "integer"
+    },
+    "adaptation_note": {
+      "anyOf": [
+        {
+          "maxLength": 240,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Adaptation Note"
+    },
+    "game_mode": {
+      "const": "most_likely",
+      "title": "Game Mode",
+      "type": "string"
+    },
+    "config": {
+      "$ref": "#/$defs/VoteConfig"
+    },
+    "questions": {
+      "items": {
+        "$ref": "#/$defs/GeneratedQuestion"
+      },
+      "maxItems": 20,
+      "minItems": 6,
+      "title": "Questions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "title",
+    "description",
+    "theme",
+    "relationship",
+    "tone",
+    "question_count",
+    "adaptation_note",
+    "game_mode",
+    "questions"
+  ],
+  "title": "MostLikelyGenerationResult",
+  "type": "object"
+}

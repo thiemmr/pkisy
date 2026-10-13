@@ -1,0 +1,270 @@
+{
+  "$defs": {
+    "EvidenceFact": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "participant_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Participant Id"
+        },
+        "private": {
+          "title": "Private",
+          "type": "boolean"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "question_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Question Id"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "participant_id",
+        "private",
+        "text"
+      ],
+      "title": "EvidenceFact",
+      "type": "object"
+    },
+    "ParticipantFacts": {
+      "additionalProperties": false,
+      "properties": {
+        "participant_id": {
+          "title": "Participant Id",
+          "type": "string"
+        },
+        "nickname": {
+          "title": "Nickname",
+          "type": "string"
+        },
+        "total_votes_received": {
+          "title": "Total Votes Received",
+          "type": "integer"
+        },
+        "self_votes": {
+          "title": "Self Votes",
+          "type": "integer"
+        },
+        "votes_from_others": {
+          "title": "Votes From Others",
+          "type": "integer"
+        },
+        "top_questions": {
+          "items": {
+            "$ref": "#/$defs/QuestionFact"
+          },
+          "title": "Top Questions",
+          "type": "array"
+        },
+        "self_other_differences": {
+          "items": {
+            "$ref": "#/$defs/SelfOtherDifference"
+          },
+          "title": "Self Other Differences",
+          "type": "array"
+        }
+      },
+      "required": [
+        "participant_id",
+        "nickname",
+        "total_votes_received",
+        "self_votes",
+        "votes_from_others",
+        "top_questions",
+        "self_other_differences"
+      ],
+      "title": "ParticipantFacts",
+      "type": "object"
+    },
+    "QuestionFact": {
+      "additionalProperties": false,
+      "properties": {
+        "question_id": {
+          "title": "Question Id",
+          "type": "string"
+        },
+        "question": {
+          "title": "Question",
+          "type": "string"
+        },
+        "votes": {
+          "title": "Votes",
+          "type": "integer"
+        },
+        "total_voters": {
+          "title": "Total Voters",
+          "type": "integer"
+        },
+        "ratio": {
+          "title": "Ratio",
+          "type": "number"
+        }
+      },
+      "required": [
+        "question_id",
+        "question",
+        "votes",
+        "total_voters",
+        "ratio"
+      ],
+      "title": "QuestionFact",
+      "type": "object"
+    },
+    "SelfOtherDifference": {
+      "additionalProperties": false,
+      "properties": {
+        "question_id": {
+          "title": "Question Id",
+          "type": "string"
+        },
+        "question": {
+          "title": "Question",
+          "type": "string"
+        },
+        "self_selected": {
+          "title": "Self Selected",
+          "type": "boolean"
+        },
+        "votes_from_others": {
+          "title": "Votes From Others",
+          "type": "integer"
+        },
+        "other_voters": {
+          "title": "Other Voters",
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "self_only",
+            "others_recognize"
+          ],
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question_id",
+        "question",
+        "self_selected",
+        "votes_from_others",
+        "other_voters",
+        "kind"
+      ],
+      "title": "SelfOtherDifference",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "room_id": {
+      "title": "Room Id",
+      "type": "string"
+    },
+    "facts_version": {
+      "default": "result-facts-v1",
+      "title": "Facts Version",
+      "type": "string"
+    },
+    "game": {
+      "additionalProperties": true,
+      "title": "Game",
+      "type": "object"
+    },
+    "participant_count": {
+      "title": "Participant Count",
+      "type": "integer"
+    },
+    "question_count": {
+      "title": "Question Count",
+      "type": "integer"
+    },
+    "participants": {
+      "items": {
+        "$ref": "#/$defs/ParticipantFacts"
+      },
+      "title": "Participants",
+      "type": "array"
+    },
+    "question_results": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Question Results",
+      "type": "array"
+    },
+    "highest_consensus": {
+      "additionalProperties": true,
+      "title": "Highest Consensus",
+      "type": "object"
+    },
+    "highest_disagreement": {
+      "additionalProperties": true,
+      "title": "Highest Disagreement",
+      "type": "object"
+    },
+    "unanimous_questions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Unanimous Questions",
+      "type": "array"
+    },
+    "concentrated_questions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Concentrated Questions",
+      "type": "array"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/EvidenceFact"
+      },
+      "title": "Evidence",
+      "type": "array"
+    }
+  },
+  "required": [
+    "room_id",
+    "game",
+    "participant_count",
+    "question_count",
+    "participants",
+    "question_results",
+    "highest_consensus",
+    "highest_disagreement",
+    "unanimous_questions",
+    "concentrated_questions",
+    "evidence"
+  ],
+  "title": "ResultFacts",
+  "type": "object"
+}

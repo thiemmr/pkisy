@@ -1,0 +1,657 @@
+{
+  "$defs": {
+    "ChoiceOption": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 16,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "title": "ChoiceOption",
+      "type": "object"
+    },
+    "DimensionDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 20,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "DimensionDefinition",
+      "type": "object"
+    },
+    "DimensionScore": {
+      "additionalProperties": false,
+      "properties": {
+        "dimension_id": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Dimension Id",
+          "type": "string"
+        },
+        "score": {
+          "maximum": 3,
+          "minimum": 0,
+          "title": "Score",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "dimension_id",
+        "score"
+      ],
+      "title": "DimensionScore",
+      "type": "object"
+    },
+    "GeneratedQuestion": {
+      "additionalProperties": false,
+      "properties": {
+        "order": {
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Order",
+          "type": "integer"
+        },
+        "content": {
+          "maxLength": 240,
+          "minLength": 8,
+          "title": "Content",
+          "type": "string"
+        },
+        "type": {
+          "const": "player_vote",
+          "default": "player_vote",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "order",
+        "content"
+      ],
+      "title": "GeneratedQuestion",
+      "type": "object"
+    },
+    "KnowsMeConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "required_players": {
+          "const": 2,
+          "title": "Required Players",
+          "type": "integer"
+        },
+        "categories": {
+          "items": {
+            "enum": [
+              "daily_habits",
+              "emotion",
+              "preference",
+              "food",
+              "travel",
+              "decision",
+              "social",
+              "future",
+              "entertainment"
+            ],
+            "type": "string"
+          },
+          "maxItems": 9,
+          "minItems": 3,
+          "title": "Categories",
+          "type": "array"
+        }
+      },
+      "required": [
+        "required_players",
+        "categories"
+      ],
+      "title": "KnowsMeConfig",
+      "type": "object"
+    },
+    "KnowsMeGenerationResult": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 280,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "theme": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Theme",
+          "type": "string"
+        },
+        "relationship": {
+          "anyOf": [
+            {
+              "enum": [
+                "couple",
+                "roommates",
+                "classmates",
+                "coworkers",
+                "close_friends"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Relationship"
+        },
+        "tone": {
+          "enum": [
+            "funny",
+            "casual",
+            "friendly",
+            "chaotic",
+            "warm"
+          ],
+          "title": "Tone",
+          "type": "string"
+        },
+        "question_count": {
+          "maximum": 20,
+          "minimum": 8,
+          "title": "Question Count",
+          "type": "integer"
+        },
+        "adaptation_note": {
+          "anyOf": [
+            {
+              "maxLength": 240,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Adaptation Note"
+        },
+        "game_mode": {
+          "const": "knows_me",
+          "title": "Game Mode",
+          "type": "string"
+        },
+        "config": {
+          "$ref": "#/$defs/KnowsMeConfig"
+        },
+        "questions": {
+          "items": {
+            "$ref": "#/$defs/KnowsMeQuestion"
+          },
+          "maxItems": 20,
+          "minItems": 8,
+          "title": "Questions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "theme",
+        "relationship",
+        "tone",
+        "question_count",
+        "adaptation_note",
+        "game_mode",
+        "config",
+        "questions"
+      ],
+      "title": "KnowsMeGenerationResult",
+      "type": "object"
+    },
+    "KnowsMeQuestion": {
+      "additionalProperties": false,
+      "properties": {
+        "order": {
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Order",
+          "type": "integer"
+        },
+        "content": {
+          "maxLength": 240,
+          "minLength": 8,
+          "title": "Content",
+          "type": "string"
+        },
+        "options": {
+          "items": {
+            "$ref": "#/$defs/ChoiceOption"
+          },
+          "maxItems": 4,
+          "minItems": 3,
+          "title": "Options",
+          "type": "array"
+        },
+        "type": {
+          "const": "self_choice",
+          "title": "Type",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "daily_habits",
+            "emotion",
+            "preference",
+            "food",
+            "travel",
+            "decision",
+            "social",
+            "future",
+            "entertainment"
+          ],
+          "title": "Category",
+          "type": "string"
+        }
+      },
+      "required": [
+        "order",
+        "content",
+        "options",
+        "type",
+        "category"
+      ],
+      "title": "KnowsMeQuestion",
+      "type": "object"
+    },
+    "MostLikelyGenerationResult": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 280,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "theme": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Theme",
+          "type": "string"
+        },
+        "relationship": {
+          "anyOf": [
+            {
+              "enum": [
+                "couple",
+                "roommates",
+                "classmates",
+                "coworkers",
+                "close_friends"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Relationship"
+        },
+        "tone": {
+          "enum": [
+            "funny",
+            "casual",
+            "friendly",
+            "chaotic",
+            "warm"
+          ],
+          "title": "Tone",
+          "type": "string"
+        },
+        "question_count": {
+          "maximum": 20,
+          "minimum": 6,
+          "title": "Question Count",
+          "type": "integer"
+        },
+        "adaptation_note": {
+          "anyOf": [
+            {
+              "maxLength": 240,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Adaptation Note"
+        },
+        "game_mode": {
+          "const": "most_likely",
+          "title": "Game Mode",
+          "type": "string"
+        },
+        "config": {
+          "$ref": "#/$defs/VoteConfig"
+        },
+        "questions": {
+          "items": {
+            "$ref": "#/$defs/GeneratedQuestion"
+          },
+          "maxItems": 20,
+          "minItems": 6,
+          "title": "Questions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "theme",
+        "relationship",
+        "tone",
+        "question_count",
+        "adaptation_note",
+        "game_mode",
+        "questions"
+      ],
+      "title": "MostLikelyGenerationResult",
+      "type": "object"
+    },
+    "RoleTestConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "min_players": {
+          "const": 2,
+          "default": 2,
+          "title": "Min Players",
+          "type": "integer"
+        },
+        "max_players": {
+          "maximum": 20,
+          "minimum": 2,
+          "title": "Max Players",
+          "type": "integer"
+        },
+        "dimensions": {
+          "items": {
+            "$ref": "#/$defs/DimensionDefinition"
+          },
+          "maxItems": 6,
+          "minItems": 3,
+          "title": "Dimensions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "max_players",
+        "dimensions"
+      ],
+      "title": "RoleTestConfig",
+      "type": "object"
+    },
+    "RoleTestGenerationResult": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 280,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "theme": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Theme",
+          "type": "string"
+        },
+        "relationship": {
+          "anyOf": [
+            {
+              "enum": [
+                "couple",
+                "roommates",
+                "classmates",
+                "coworkers",
+                "close_friends"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Relationship"
+        },
+        "tone": {
+          "enum": [
+            "funny",
+            "casual",
+            "friendly",
+            "chaotic",
+            "warm"
+          ],
+          "title": "Tone",
+          "type": "string"
+        },
+        "question_count": {
+          "maximum": 20,
+          "minimum": 8,
+          "title": "Question Count",
+          "type": "integer"
+        },
+        "adaptation_note": {
+          "anyOf": [
+            {
+              "maxLength": 240,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Adaptation Note"
+        },
+        "game_mode": {
+          "const": "role_test",
+          "title": "Game Mode",
+          "type": "string"
+        },
+        "config": {
+          "$ref": "#/$defs/RoleTestConfig"
+        },
+        "questions": {
+          "items": {
+            "$ref": "#/$defs/RoleTestQuestion"
+          },
+          "maxItems": 20,
+          "minItems": 8,
+          "title": "Questions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "theme",
+        "relationship",
+        "tone",
+        "question_count",
+        "adaptation_note",
+        "game_mode",
+        "config",
+        "questions"
+      ],
+      "title": "RoleTestGenerationResult",
+      "type": "object"
+    },
+    "RoleTestQuestion": {
+      "additionalProperties": false,
+      "properties": {
+        "order": {
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Order",
+          "type": "integer"
+        },
+        "content": {
+          "maxLength": 240,
+          "minLength": 8,
+          "title": "Content",
+          "type": "string"
+        },
+        "options": {
+          "items": {
+            "$ref": "#/$defs/ScoredOption"
+          },
+          "maxItems": 4,
+          "minItems": 3,
+          "title": "Options",
+          "type": "array"
+        },
+        "type": {
+          "enum": [
+            "single_choice",
+            "scenario_choice"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "order",
+        "content",
+        "options",
+        "type"
+      ],
+      "title": "RoleTestQuestion",
+      "type": "object"
+    },
+    "ScoredOption": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 16,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "config": {
+          "$ref": "#/$defs/ScoringConfig"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "config"
+      ],
+      "title": "ScoredOption",
+      "type": "object"
+    },
+    "ScoringConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "scores": {
+          "items": {
+            "$ref": "#/$defs/DimensionScore"
+          },
+          "maxItems": 6,
+          "minItems": 1,
+          "title": "Scores",
+          "type": "array"
+        }
+      },
+      "required": [
+        "scores"
+      ],
+      "title": "ScoringConfig",
+      "type": "object"
+    },
+    "VoteConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "min_players": {
+          "const": 2,
+          "default": 2,
+          "title": "Min Players",
+          "type": "integer"
+        },
+        "max_players": {
+          "default": 20,
+          "maximum": 20,
+          "minimum": 2,
+          "title": "Max Players",
+          "type": "integer"
+        }
+      },
+      "title": "VoteConfig",
+      "type": "object"
+    }
+  },
+  "discriminator": {
+    "mapping": {
+      "knows_me": "#/$defs/KnowsMeGenerationResult",
+      "most_likely": "#/$defs/MostLikelyGenerationResult",
+      "role_test": "#/$defs/RoleTestGenerationResult"
+    },
+    "propertyName": "game_mode"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/MostLikelyGenerationResult"
+    },
+    {
+      "$ref": "#/$defs/KnowsMeGenerationResult"
+    },
+    {
+      "$ref": "#/$defs/RoleTestGenerationResult"
+    }
+  ]
+}

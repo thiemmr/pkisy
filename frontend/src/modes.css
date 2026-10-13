@@ -1,0 +1,144 @@
+.phase-label {
+  font-weight: 700;
+  color: var(--muted);
+  margin: 24px 0 12px;
+}
+.choice-caption {
+  font-weight: 700 !important;
+  color: var(--ink) !important;
+}
+.choice-option {
+  min-height: 104px;
+  text-align: left;
+}
+.option-letter {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 50%;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-weight: 800;
+}
+.choice-option > span:nth-child(2) {
+  flex: 1;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.knowledge-score {
+  margin: 16px 0 22px;
+  color: var(--muted);
+}
+.knowledge-score strong {
+  font-size: 64px;
+  line-height: 1;
+}
+.knowledge-score span {
+  font-size: 20px;
+}
+.mode-panel {
+  padding: 28px;
+  margin: 28px 0;
+}
+.mode-panel h2 {
+  font-size: 22px;
+  margin-bottom: 18px;
+}
+.mode-panel p,
+.mode-panel li {
+  line-height: 1.8;
+  color: var(--muted);
+}
+.mode-panel ul {
+  padding-left: 22px;
+}
+.knowledge-category {
+  padding: 18px 0;
+  border-top: 1px solid var(--border);
+}
+.knowledge-category h3 {
+  margin: 0 0 10px;
+}
+.knowledge-category > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 6px 0;
+}
+.dimension-row {
+  margin: 20px 0;
+}
+.dimension-row > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  line-height: 1.6;
+  margin-bottom: 8px;
+}
+.dimension-row small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.dimension-row .vote-track span {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+}
+.dimension-row .vote-track span.winning {
+  background: var(--yellow);
+}
+.score-explanation {
+  margin-top: 24px;
+  color: var(--muted);
+  line-height: 1.7;
+  font-size: 13px;
+}
+.answer-comparisons {
+  padding: 6px 24px 20px;
+  display: grid;
+  gap: 14px;
+}
+.answer-comparisons p {
+  margin: 8px 0;
+  color: var(--muted);
+}
+.answer-comparisons > div {
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+@media (max-width: 600px) {
+  .choice-grid {
+    grid-template-columns: 1fr;
+  }
+  .choice-option {
+    min-height: 84px;
+  }
+  .mode-panel {
+    padding: 22px;
+  }
+  .knowledge-category > div {
+    font-size: 14px;
+  }
+  .knowledge-score strong {
+    font-size: 52px;
+  }
+  .answer-comparisons {
+    padding: 4px 16px 16px;
+  }
+}
+.answer-privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 12px 0;
+}
+.answer-privacy > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
