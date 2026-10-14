@@ -94,6 +94,24 @@ Compose 包含健康检查、持久化卷和 AI 配置传递。完整 PostgreSQL
 
 当前实际验收环境为 SQLite 单进程；本机没有运行 Docker 引擎，PostgreSQL / Redis 部署尚未实机验收。
 
+## WSL 测试域名（Cloudflare Tunnel）
+
+使用独立配置 `compose.tunnel.yaml`，沿用项目根目录 `.env`。在 `.env` 中增加 `PIKSY_DOMAIN=www.piksy.party`（不带协议或末尾的点），保留现有数据库密码、AI 配置和 `PADDLE_ENV=sandbox`。这份配置自动设置 HTTPS 来源、安全 Cookie 和 Google 回调地址，并保留 Paddle 沙箱测试能力。若使用 Google 登录，需在 Google 控制台允许 `https://www.piksy.party/api/auth/google/callback`。
+
+在 WSL 项目目录运行：
+
+```bash
+docker compose -f compose.tunnel.yaml config --quiet
+docker compose -f compose.tunnel.yaml up -d --build
+curl --fail http://127.0.0.1:8000/api/health
+```
+
+在 Cloudflare 控制台的 Networking → Tunnels 创建 Tunnel，按页面提供的 Linux 安装与运行指令，将 `cloudflared` 直接安装在运行应用的同一 WSL 发行版中。添加 Published application 路由：子域名 `www`，域名 `piksy.party`，Service URL 为 `http://127.0.0.1:8000`。使用界面提供的实际连接令牌，不要将其写进仓库。域名路由配置参考 [Cloudflare 官方流程](https://developers.cloudflare.com/tunnel/get-started/)。若已有 `www` DNS 记录，先确认其用途再处理冲突。
+
+浏览器通过 `https://www.piksy.party` 访问；本地 HTTP 仅作为 Tunnel 回源和健康检查入口。此配置将 8000 端口仅绑定到宿主机回环地址，并信任代理转发的协议信息，使登录正确识别 HTTPS；不要改成公开监听，也不要将 `cloudflared` 放入普通桥接容器后仍使用 `127.0.0.1` 回源。WSL 和 Tunnel 必须保持运行，电脑休眠会中断访问。
+
+在同一目录、同一 Compose 项目名下，从默认 `compose.yaml` 切换时会复用原来的服务和命名数据卷。若之前使用了生产配置的 `piksy` 项目或自定义 `-p`，需先确认项目名和数据卷。不要执行 `down -v`。以后更新代码继续使用 `-f compose.tunnel.yaml`；仅修改应用环境配置时执行 `docker compose -f compose.tunnel.yaml up -d --force-recreate app`。
+
 ## 前端开发
 
 后端启动后，在另一终端执行：
