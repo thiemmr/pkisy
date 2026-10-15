@@ -33,7 +33,7 @@ chmod 600 .env.production
 - `PIKSY_DOMAIN` 填实际域名，不带协议、端口或路径。
 - `POSTGRES_PASSWORD` 使用 `openssl rand -hex 32` 生成的随机值。数据库初始化后不要随意更改；数据库已有密码不会随环境变量自动变更。
 - 填入服务端 AI 配置；主模型和备用模型配置与本地相同。留空时生成题目不可用，经典题库仍可使用。
-- 若开放邮箱注册/密码重置，配置 Resend 或 SMTP、32 字符以上的随机 `EMAIL_CODE_SECRET`，将 `AUTH_EMAIL_DELIVERY` 改成 `resend` 或 `smtp`。Resend 必须使用验证过的发信域名。
+- 当前邮箱登录入口默认隐藏（`AUTH_EMAIL_LOGIN_VISIBLE=false`），登录界面仅显示 Google 和匿名继续，旧注册/找回密码页面转到登录。现有账号和后端接口保留。以后重新开放时设置 `AUTH_EMAIL_LOGIN_VISIBLE=true`；若开放注册还需设置 `AUTH_EMAIL_REGISTRATION_ENABLED=true`，配置 Resend 或 SMTP、32 字符以上的随机 `EMAIL_CODE_SECRET`，将 `AUTH_EMAIL_DELIVERY` 改成 `resend` 或 `smtp`。Resend 必须使用验证过的发信域名。
 - Google 登录的 Authorized redirect URI 为 `https://实际域名/api/auth/google/callback`；填入对应 Client ID 和 Secret。此处不要沿用 localhost 回调。
 - `ADMIN_USER_IDS` 在正式账号创建后设置；重建应用容器生效。反馈通知使用 `FEEDBACK_TO` 和邮件配置。
 

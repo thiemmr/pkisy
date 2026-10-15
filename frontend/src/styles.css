@@ -1167,9 +1167,15 @@ input::placeholder {
 .option-arrow {
   color: var(--muted);
 }
-.answer-option:hover:not(:disabled) {
-  border-color: var(--blue);
-  background: var(--surface-soft);
+@media (hover: hover) and (pointer: fine) {
+  .answer-option:hover:not(:disabled) {
+    border-color: var(--blue);
+    background: var(--surface-soft);
+  }
+}
+.answer-option:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
 }
 .answer-option.selected {
   border-color: var(--yellow);

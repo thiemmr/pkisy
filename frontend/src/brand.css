@@ -435,11 +435,13 @@ select:focus-visible {
     border-color 0.15s,
     box-shadow 0.15s;
 }
-.answer-option:hover:not(:disabled) {
-  background: var(--yellow-soft);
-  border-color: var(--ink);
-  box-shadow: 3px 3px 0 var(--brand-shadow-color);
-  transform: none;
+@media (hover: hover) and (pointer: fine) {
+  .answer-option:hover:not(:disabled) {
+    background: var(--yellow-soft);
+    border-color: var(--ink);
+    box-shadow: 3px 3px 0 var(--brand-shadow-color);
+    transform: none;
+  }
 }
 .answer-option.selected,
 .answer-option.selected:disabled {

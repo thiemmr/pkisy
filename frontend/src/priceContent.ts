@@ -24,10 +24,10 @@ const words: Record<string, [string, string, string]> = {
     "ログイン不要、ゲストで**1ゲーム**体験",
     "로그인 없이 비회원으로 **1게임** 체험",
   ],
-  "用 Google 创建账号，再获得 **2 局免费额度**": [
-    "Create an account with Google for **2 more free games**",
-    "Googleでアカウントを作成すると**さらに2ゲーム無料**",
-    "Google로 계정을 만들면 **무료 게임 2회 추가**",
+  "创建账号，再获得 **2 局免费额度**": [
+    "Create an account for **2 more free games**",
+    "アカウントを作成すると**さらに2ゲーム無料**",
+    "계정을 만들면 **무료 게임 2회 추가**",
   ],
   "体验全部已上线玩法，查看完整结果": [
     "Try every available game mode and see full results",

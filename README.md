@@ -185,7 +185,7 @@ FEEDBACK_TO=
 
 ## 轻量账号：邮箱密码、Google 登录与历史记录
 
-登录以弹窗形式显示在原页面上：上方是邮箱和密码登录，下方是 Google 登录。`/register` 为独立注册弹窗，验证邮箱验证码并设置密码后创建账号；底部可以切回登录。`/reset-password` 通过邮箱验证码设置或重置密码。旧验证码账号和 Google 账号首次设置密码时仍使用原来的 User，不丢失游戏和结果。弹窗切换、刷新和登录成功均保留 `return_to`，匿名继续入口始终保留。
+登录以弹窗形式显示在原页面上，当前默认仅显示 Google 和匿名继续，邮箱登录、注册、找回密码入口均隐藏；直接访问 `/register` 或 `/reset-password` 会保留返回地址并转到登录。`AUTH_EMAIL_LOGIN_VISIBLE=true` 可恢复邮箱界面，注册仍由 `AUTH_EMAIL_REGISTRATION_ENABLED` 单独控制。隐藏入口不删除现有账号或关闭后端接口。邮箱注册通过验证码和密码创建账号，找回密码通过验证码重置；旧验证码账号和 Google 账号设置密码时仍使用原来的 User，不丢失游戏和结果。弹窗切换、刷新和登录成功均保留 `return_to`。
 
 **Resend 发信**：在项目 `.env` 填入 `RESEND_API_KEY` 和 `RESEND_FROM`，将 `AUTH_EMAIL_DELIVERY` 改成 `resend` 后重启后端。示例：
 

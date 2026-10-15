@@ -691,19 +691,22 @@ function PlayContent({
   const { language } = useLanguage();
   const t = useT();
   const [busy, setBusy] = useState(false);
-  const [selected, setSelected] = useState("");
+  const [selection, setSelection] = useState<{
+    questionKey: string;
+    value: string;
+  } | null>(null);
   const [actionError, setActionError] = useState("");
   const answers = room.me?.answers ?? [];
   const question = room.questions.find(
     (q) => !answers.some((a) => a.question_id === q.id),
   );
-  useEffect(() => {
-    setSelected("");
-  }, [question?.id, room.mode_phase]);
+  const questionKey = `${room.id}:${room.mode_phase}:${question?.id}`;
+  const selected =
+    selection?.questionKey === questionKey ? selection.value : "";
   async function vote(selection: string) {
     if (busy || !question) return;
     setBusy(true);
-    setSelected(selection);
+    setSelection({ questionKey, value: selection });
     setActionError("");
     try {
       accept(
@@ -725,7 +728,7 @@ function PlayContent({
       await refresh();
     } finally {
       setBusy(false);
-      setSelected("");
+      setSelection(null);
     }
   }
   const finished = room.me?.phase_complete || !question;
@@ -838,6 +841,7 @@ function PlayContent({
         ) : (
           <>
             <QuestionRenderer
+              key={questionKey}
               room={room}
               question={question!}
               busy={busy}

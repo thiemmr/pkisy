@@ -35,6 +35,7 @@ interface User {
 interface AuthState {
   user: User | null;
   google_enabled: boolean;
+  email_login_visible?: boolean;
   email_enabled?: boolean;
   email_registration_enabled?: boolean;
   password_enabled?: boolean;
@@ -59,6 +60,7 @@ const AccountContext = createContext<{
   user: User | null;
   loading: boolean;
   enabled: boolean;
+  emailLoginVisible: boolean;
   emailEnabled: boolean;
   emailRegistrationEnabled: boolean;
   passwordEnabled: boolean;
@@ -71,6 +73,7 @@ const AccountContext = createContext<{
   user: null,
   loading: true,
   enabled: false,
+  emailLoginVisible: false,
   emailEnabled: false,
   emailRegistrationEnabled: false,
   passwordEnabled: false,
@@ -153,6 +156,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       value={{
         user: state.user,
         enabled: state.google_enabled,
+        emailLoginVisible: state.email_login_visible === true,
         emailEnabled: Boolean(state.email_enabled),
         emailRegistrationEnabled: Boolean(
           state.email_registration_enabled ?? state.email_enabled,
@@ -669,6 +673,7 @@ export function AccountEntry({ returnTo }: { returnTo?: string }) {
   );
 }
 export function LoginModal() {
+  const { emailLoginVisible } = useAccount();
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef(document.activeElement as HTMLElement | null);
   const location = useLocation(),
@@ -736,7 +741,9 @@ export function LoginModal() {
         className="auth-close"
         type="button"
         aria-label={t(
-          location.pathname === "/register" ? "关闭注册" : "关闭登录",
+          emailLoginVisible && location.pathname === "/register"
+            ? "关闭注册"
+            : "关闭登录",
         )}
         onClick={dismiss}
       >
@@ -751,6 +758,7 @@ function LoginPage({ onClose }: { onClose: () => void }) {
       user,
       loading,
       enabled,
+      emailLoginVisible,
       emailEnabled,
       emailRegistrationEnabled,
       passwordEnabled,
@@ -760,8 +768,9 @@ function LoginPage({ onClose }: { onClose: () => void }) {
     t = useAT();
   const location = useLocation(),
     navigate = useNavigate();
-  const registering = location.pathname === "/register";
-  const resetting = location.pathname === "/reset-password";
+  const registering = emailLoginVisible && location.pathname === "/register";
+  const resetting =
+    emailLoginVisible && location.pathname === "/reset-password";
   const [resetTitle, setResetTitle] = useState("重置密码");
   const params = new URLSearchParams(location.search),
     rawReturn = params.get("return_to") || "/app";
@@ -772,13 +781,34 @@ function LoginPage({ onClose }: { onClose: () => void }) {
       ? rawReturn
       : "/me";
   useEffect(() => {
+    if (
+      !loading &&
+      !emailLoginVisible &&
+      ["/register", "/reset-password"].includes(location.pathname)
+    ) {
+      navigate(`/login${location.search}`, {
+        replace: true,
+        state: location.state,
+      });
+    }
+  }, [
+    loading,
+    emailLoginVisible,
+    location.pathname,
+    location.search,
+    location.state,
+    navigate,
+  ]);
+  useEffect(() => {
     if (user && !resetting && !params.get("error"))
       navigate(returnTo, { replace: true });
   }, [user, returnTo, navigate, location.search, resetting]);
   const code = params.get("error");
   const message =
     code === "email_verification_required"
-      ? "请使用邮箱密码登录，尚未设置密码可点击「忘记密码？」。"
+      ? emailLoginVisible
+        ? "请使用邮箱密码登录，尚未设置密码可点击「忘记密码？」。"
+        : "Google 登录未完成，请再试一次。"
       : code === "not_configured"
         ? "Google 登录尚未配置，匿名游戏可以照常进行。"
         : code === "cancelled"
@@ -794,6 +824,7 @@ function LoginPage({ onClose }: { onClose: () => void }) {
         {t(resetting ? resetTitle : registering ? "注册" : "登录")}
       </h1>
       {!loading &&
+        emailLoginVisible &&
         (resetting ? (
           <ResetPasswordForm
             returnTo={returnTo}
@@ -817,7 +848,7 @@ function LoginPage({ onClose }: { onClose: () => void }) {
         ) : (
           <PasswordLoginForm returnTo={returnTo} enabled={passwordEnabled} />
         ))}
-      {!loading && !resetting && (
+      {!loading && emailLoginVisible && !resetting && (
         <div className="auth-divider">
           <span>{t("或")}</span>
         </div>
@@ -865,18 +896,20 @@ function LoginPage({ onClose }: { onClose: () => void }) {
           {message ? t(message) : error}
         </p>
       )}
-      {!resetting && (registering || emailRegistrationEnabled) && (
-        <p className="auth-switch">
-          {t(registering || resetting ? "已有账号？" : "没有账号？")}{" "}
-          <Link
-            to={`${registering || resetting ? "/login" : "/register"}?return_to=${encodeURIComponent(returnTo)}`}
-            state={location.state}
-            replace
-          >
-            {t(registering || resetting ? "登录" : "注册")}
-          </Link>
-        </p>
-      )}
+      {emailLoginVisible &&
+        !resetting &&
+        (registering || emailRegistrationEnabled) && (
+          <p className="auth-switch">
+            {t(registering || resetting ? "已有账号？" : "没有账号？")}{" "}
+            <Link
+              to={`${registering || resetting ? "/login" : "/register"}?return_to=${encodeURIComponent(returnTo)}`}
+              state={location.state}
+              replace
+            >
+              {t(registering || resetting ? "登录" : "注册")}
+            </Link>
+          </p>
+        )}
       <button className="auth-guest" type="button" onClick={onClose}>
         {t("暂时不登录")}
       </button>

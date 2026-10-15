@@ -16,6 +16,7 @@ for (const width of [320, 1280]) {
         json: {
           user: null,
           google_enabled: true,
+          email_login_visible: true,
           email_enabled: true,
           password_enabled: true,
           email_registration_enabled: false,
@@ -67,6 +68,7 @@ for (const width of [390, 1280]) {
         json: {
           user: null,
           google_enabled: true,
+          email_login_visible: true,
           email_enabled: true,
           email_delivery: "preview",
         },
@@ -125,7 +127,12 @@ test("Google unavailable and cancelled states keep email and anonymous access", 
 }) => {
   await page.route("**/api/auth/me", (route) =>
     route.fulfill({
-      json: { user: null, google_enabled: false, email_enabled: true },
+      json: {
+        user: null,
+        google_enabled: false,
+        email_login_visible: true,
+        email_enabled: true,
+      },
     }),
   );
   await page.goto("/login?return_to=/app");
@@ -149,7 +156,12 @@ test("homepage login preserves the composer and supports keyboard, backdrop and 
 }) => {
   await page.route("**/api/auth/me", (route) =>
     route.fulfill({
-      json: { user: null, google_enabled: true, email_enabled: false },
+      json: {
+        user: null,
+        google_enabled: true,
+        email_login_visible: true,
+        email_enabled: false,
+      },
     }),
   );
   await page.goto("/app");
@@ -216,6 +228,7 @@ test("email and password login restores the requested page without sending a cod
       json: {
         user: signedIn ? user : null,
         google_enabled: true,
+        email_login_visible: true,
         email_enabled: true,
         email_delivery: "resend",
       },
@@ -240,7 +253,9 @@ test("email and password login restores the requested page without sending a cod
   await page.getByLabel("密码", { exact: true }).fill("Friends party 2026!");
   await page.getByRole("button", { name: "登录", exact: true }).click();
   await expect(page).toHaveURL(/\/price$/);
-  await expect(page.locator(".account-entry")).toHaveAccessibleName(user.nickname);
+  await expect(page.locator(".account-entry")).toHaveAccessibleName(
+    user.nickname,
+  );
   await expect(page.getByRole("dialog")).toHaveCount(0);
   expect(emailRequests).toBe(0);
 });
@@ -251,6 +266,7 @@ test("unconfigured email delivery cannot send codes", async ({ page }) => {
       json: {
         user: null,
         google_enabled: true,
+        email_login_visible: true,
         email_enabled: false,
         email_registration_enabled: true,
         email_delivery: "disabled",
@@ -278,6 +294,7 @@ test("separate registration dialog keeps email first and preserves the composer"
       json: {
         user: null,
         google_enabled: true,
+        email_login_visible: true,
         email_enabled: true,
         email_delivery: "resend",
       },
@@ -340,6 +357,7 @@ test("registration verifies email and returns to the original page after a reloa
       json: {
         user: signedIn ? user : null,
         google_enabled: true,
+        email_login_visible: true,
         email_enabled: true,
         email_delivery: "resend",
       },
@@ -376,7 +394,9 @@ test("registration verifies email and returns to the original page after a reloa
   await page.getByLabel("验证码", { exact: true }).fill("123456");
   await page.getByRole("button", { name: "注册并继续", exact: true }).click();
   await expect(page).toHaveURL(/\/price$/);
-  await expect(page.locator(".account-entry")).toHaveAccessibleName(user.nickname);
+  await expect(page.locator(".account-entry")).toHaveAccessibleName(
+    user.nickname,
+  );
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
@@ -395,6 +415,7 @@ test("forgot password checks the code before showing passwords and returns to si
       json: {
         user: signedIn ? user : null,
         google_enabled: true,
+        email_login_visible: true,
         email_enabled: true,
         password_enabled: true,
         email_delivery: "resend",
@@ -471,7 +492,12 @@ test("unknown email gets the same reset acknowledgement in English", async ({
   await page.addInitScript(() => localStorage.setItem("game:language", "en"));
   await page.route("**/api/auth/me", (route) =>
     route.fulfill({
-      json: { user: null, email_enabled: true, password_enabled: true },
+      json: {
+        user: null,
+        email_login_visible: true,
+        email_enabled: true,
+        password_enabled: true,
+      },
     }),
   );
   await page.route("**/api/auth/request-code", (route) =>
@@ -501,6 +527,7 @@ test("registration checks matching passwords before requesting an email", async 
       json: {
         user: null,
         google_enabled: true,
+        email_login_visible: true,
         email_enabled: true,
         password_enabled: true,
       },
@@ -527,6 +554,7 @@ test("registered email shows a login prompt before asking for a verification cod
       json: {
         user: null,
         google_enabled: true,
+        email_login_visible: true,
         email_enabled: true,
         password_enabled: true,
       },

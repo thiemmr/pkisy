@@ -38,10 +38,10 @@ const words: Record<string, [string, string, string]> = {
     "ゲスト体験は利用済みです",
     "비회원 체험을 모두 사용했어요",
   ],
-  "用 Google 创建账号，再获得 2 局免费游戏。已玩的游戏和结果会自动保存。": [
-    "Create an account with Google for 2 more free games. Your game and results are saved automatically.",
-    "Googleでアカウントを作成すると、さらに2ゲーム無料。遊んだゲームと結果も自動保存されます。",
-    "Google로 계정을 만들면 무료 게임 2회 추가. 플레이한 게임과 결과는 자동 저장돼요.",
+  "创建账号，再获得 2 局免费游戏。已玩的游戏和结果会自动保存。": [
+    "Create an account for 2 more free games. Your game and results are saved automatically.",
+    "アカウントを作成すると、さらに2ゲーム無料。遊んだゲームと結果も自動保存されます。",
+    "계정을 만들면 무료 게임 2회 추가. 플레이한 게임과 결과는 자동 저장돼요.",
   ],
   "使用 Google 继续": [
     "Continue with Google",
@@ -224,8 +224,9 @@ export const quotaMessage = "创建额度已用完，请查看可用方案。";
 export function BillingProvider({ children }: { children: ReactNode }) {
   const [opened, setOpened] = useState(false);
   const [hasOpened, setHasOpened] = useState(false);
-  const { refresh, user, billing, enabled } = useAccount();
+  const { refresh, user } = useAccount();
   const location = useLocation();
+  const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
   const confirmResolve = useRef<((value: boolean) => void) | null>(null);
   const ref = useRef<HTMLDialogElement>(null);
@@ -248,6 +249,15 @@ export function BillingProvider({ children }: { children: ReactNode }) {
     <BillingContext.Provider
       value={{
         open: () => {
+          if (!user) {
+            setOpened(false);
+            navigate(
+              "/login?return_to=" +
+                encodeURIComponent(location.pathname + location.search),
+              { state: { backgroundLocation: location } },
+            );
+            return;
+          }
           setHasOpened(true);
           setOpened(true);
           void refresh();
@@ -280,39 +290,6 @@ export function BillingProvider({ children }: { children: ReactNode }) {
         {hasOpened && (
           <>
             <h2>{t("我的额度")}</h2>
-            {!user && billing && !billing.can_create && (
-              <div className="billing-details guest-trial-notice">
-                <h3>{t("游客试玩已用完")}</h3>
-                <p>
-                  {t(
-                    "用 Google 创建账号，再获得 2 局免费游戏。已玩的游戏和结果会自动保存。",
-                  )}
-                </p>
-                {enabled ? (
-                  <a
-                    className="button primary"
-                    href={
-                      "/api/auth/google?return_to=" +
-                      encodeURIComponent(location.pathname + location.search)
-                    }
-                  >
-                    {t("使用 Google 继续")}
-                  </a>
-                ) : (
-                  <Link
-                    className="button primary"
-                    to={
-                      "/login?return_to=" +
-                      encodeURIComponent(location.pathname + location.search)
-                    }
-                    state={{ backgroundLocation: location }}
-                    onClick={() => setOpened(false)}
-                  >
-                    {t("登录")}
-                  </Link>
-                )}
-              </div>
-            )}
             <BillingDetails />
             <PricingCards
               onNavigate={() => {
@@ -603,7 +580,7 @@ export function PricingCards({
       caption: "先和朋友来一局。",
       features: [
         "游客先试玩 **1 局**，无需登录",
-        "用 Google 创建账号，再获得 **2 局免费额度**",
+        "创建账号，再获得 **2 局免费额度**",
         "体验全部已上线玩法，查看完整结果",
         "朋友免费加入",
       ],

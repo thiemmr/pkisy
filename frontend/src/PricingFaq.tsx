@@ -12,19 +12,19 @@ const questions: Faq[] = [
   {
     en: [
       "Is Piksy free to use?",
-      "Yes. Try 1 game as a guest without signing in. Create an account with Google to unlock 2 more free games, for 3 free games in total. You can invite friends, play, and view the full results without paying.",
+      "Yes. Try 1 game as a guest without signing in. Create an account to unlock 2 more free games, for 3 free games in total. You can invite friends, play, and view the full results without paying.",
     ],
     "zh-CN": [
       "Piksy 可以免费使用吗？",
-      "可以。无需登录即可游客试玩 1 局，用 Google 创建账号后再获得 2 局免费额度，总共 3 局免费体验。你可以邀请朋友参与、完成游戏并查看完整结果，无需付费。",
+      "可以。无需登录即可游客试玩 1 局，创建账号后再获得 2 局免费额度，总共 3 局免费体验。你可以邀请朋友参与、完成游戏并查看完整结果，无需付费。",
     ],
     ja: [
       "Piksy は無料で使えますか？",
-      "はい。ログイン不要でゲストとして1ゲーム体験できます。Googleでアカウントを作成するとさらに2ゲーム、合計3ゲーム無料。友達の招待、プレイ、すべての結果の閲覧も無料です。",
+      "はい。ログイン不要でゲストとして1ゲーム体験できます。アカウントを作成するとさらに2ゲーム、合計3ゲーム無料。友達の招待、プレイ、すべての結果の閲覧も無料です。",
     ],
     ko: [
       "Piksy는 무료로 사용할 수 있나요?",
-      "네. 로그인 없이 비회원으로 1게임을 체험하고, Google로 계정을 만들면 2회가 추가되어 총 3회를 무료로 즐길 수 있어요. 친구 초대, 플레이, 전체 결과 보기도 무료예요.",
+      "네. 로그인 없이 비회원으로 1게임을 체험하고, 계정을 만들면 2회가 추가되어 총 3회를 무료로 즐길 수 있어요. 친구 초대, 플레이, 전체 결과 보기도 무료예요.",
     ],
   },
   {

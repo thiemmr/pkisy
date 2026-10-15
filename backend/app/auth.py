@@ -481,6 +481,10 @@ class Identity:
                     "user": user_view(user) if user else None,
                     "is_admin": self.is_admin(user),
                     "google_enabled": self.settings.configured,
+                    "email_login_visible": os.getenv("AUTH_EMAIL_LOGIN_VISIBLE", "false")
+                    .strip()
+                    .lower()
+                    == "true",
                     "email_enabled": self.email.enabled(request),
                     "email_registration_enabled": self.email.settings.registration_enabled
                     and self.email.enabled(request),

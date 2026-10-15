@@ -222,6 +222,7 @@ export function DesignerHome() {
 }
 
 export function GeneratingPage() {
+  const { open } = useBilling();
   const t = useT();
   const [work, setWork] = useState(loadWork);
   const [stage, setStage] = useState(0);
@@ -250,6 +251,11 @@ export function GeneratingPage() {
       })
       .catch(async (e) => {
         if (active) {
+          if (isQuotaError(e)) {
+            setBusy(false);
+            open();
+            return;
+          }
           setError(messageOf(e));
           if (e instanceof ApiError && e.code === "regeneration_limit")
             setRemaining(0);

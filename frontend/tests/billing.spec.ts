@@ -46,7 +46,10 @@ test("pricing stays readable on mobile in both themes and purchases remain unava
 test("one guest trial then Google unlocks two more credits without losing the game", async ({
   page,
 }) => {
-  test.skip(process.env.RUN_ACCOUNT_TESTS !== "1", "Requires the isolated signed Google test server, not the production provider.");
+  test.skip(
+    process.env.RUN_ACCOUNT_TESTS !== "1",
+    "Requires the isolated signed Google test server, not the production provider.",
+  );
   await page.goto("/");
   await expect
     .poll(async () => (await page.request.get("/api/auth/me")).status())
@@ -79,17 +82,19 @@ test("one guest trial then Google unlocks two more credits without losing the ga
   await page.getByLabel("Game name").fill("Keep my title");
   await page.getByLabel("Your nickname").fill("Alex");
   await page.getByRole("button", { name: "Create room", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "My game credits" });
+  const dialog = page.getByRole("dialog", { name: "Sign in", exact: true });
+  await expect(page).toHaveURL(/\/login\?return_to=%2Fcreate$/);
   await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText("Free games left 0");
-  await expect(dialog).toContainText("2 more free games");
+  await expect(page.locator(".billing-dialog")).not.toBeVisible();
   await expect(
     dialog.getByRole("link", { name: "Continue with Google" }),
   ).toHaveAttribute("href", "/api/auth/google?return_to=%2Fcreate");
   await expect(
-    dialog.getByRole("button", { name: "Purchases coming soon" }).first(),
-  ).toBeDisabled();
-  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+    dialog.getByRole("button", { name: "Purchases coming soon" }),
+  ).toHaveCount(0);
+  await dialog
+    .getByRole("button", { name: "Close sign in", exact: true })
+    .click();
   await expect(page.getByLabel("Game name")).toHaveValue("Keep my title");
   expect(
     (await (await page.request.get("/api/billing")).json()).remaining,
