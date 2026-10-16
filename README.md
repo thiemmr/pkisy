@@ -82,6 +82,8 @@ ALLOWED_ORIGINS=http://localhost:8000,http://127.0.0.1:8000,http://192.168.1.20:
 
 正式部署到 DigitalOcean 请使用独立的 [生产部署指南](docs/deploy-digitalocean.md) 和 `compose.production.yaml`，其中包含 HTTPS、持久化数据、自动重启和生产配置模板。下面的 `compose.yaml` 保留用于本地容器开发。
 
+需要在云服务器更新应用并减少用户中断时，使用 [双版本发布指南](docs/cloud-releases.md)：先准备候选镜像和数据库备份，再通过 Caddy 切换流量，保留旧容器用于回退。该流程适用于兼容的版本更新，不替代数据库迁移审核或后台任务排空。
+
 启动 Docker 引擎并配置 `.env` 后执行：
 
 ```powershell

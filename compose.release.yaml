@@ -1,0 +1,26 @@
+# Use only together with compose.production.yaml (Compose >= 2.24.4).
+# Manage individual services with scripts/release.py; do not run a blanket up/down.
+services:
+  app-blue:
+    extends:
+      file: compose.production.yaml
+      service: app
+    image: ${PIKSY_RELEASE_IMAGE:-piksy-release:unprepared}
+    build: !reset null
+    stop_grace_period: 150s
+
+  app-green:
+    extends:
+      file: compose.production.yaml
+      service: app
+    image: ${PIKSY_RELEASE_IMAGE:-piksy-release:unprepared}
+    build: !reset null
+    stop_grace_period: 150s
+
+  caddy:
+    volumes: !override
+      # Mount the directory so atomic config replacements are visible in Caddy.
+      - ./.release/caddy:/etc/caddy:ro
+      - ./.release/assets:/srv/assets:ro
+      - caddy_data:/data
+      - caddy_config:/config

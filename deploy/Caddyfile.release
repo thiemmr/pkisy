@@ -1,0 +1,15 @@
+# piksy-upstream: @SERVICE@
+{$PIKSY_DOMAIN} {
+    encode zstd gzip
+    handle_path /assets/* {
+        root * /srv/assets
+        file_server
+    }
+    handle {
+        reverse_proxy @SERVICE@:8000 {
+            # Keep existing WebSockets during reload. At the end of this
+            # window clients reconnect; this is not an unlimited session drain.
+            stream_close_delay 1h
+        }
+    }
+}
