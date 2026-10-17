@@ -2,3 +2,7 @@
     encode zstd gzip
     reverse_proxy app:8000
 }
+
+piksy.party {
+    redir https://www.piksy.party{uri} permanent
+}
