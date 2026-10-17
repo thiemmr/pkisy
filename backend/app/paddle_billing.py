@@ -32,9 +32,11 @@ class PaddleSettings:
     @classmethod
     def from_env(cls):
         environment = os.getenv("PADDLE_ENV", "").strip()
-        if environment != "sandbox":
+        if environment == "live":
+            environment = "production"
+        if environment not in {"sandbox", "production"}:
             raise ValueError(
-                "PADDLE_ENV must explicitly be sandbox; Live payments are disabled."
+                "PADDLE_ENV must explicitly be sandbox or production (live)."
             )
         settings = cls(
             environment,
@@ -45,11 +47,11 @@ class PaddleSettings:
             os.getenv("PADDLE_PLUS_MONTHLY_PRICE_ID", "").strip(),
         )
         for name, value, prefix in (
-            ("PADDLE_API_KEY", settings.api_key, "pdl_sdbx_"),
-            ("PADDLE_CLIENT_TOKEN", settings.client_token, "test_"),
+            ("PADDLE_API_KEY", settings.api_key, settings.api_key_prefix),
+            ("PADDLE_CLIENT_TOKEN", settings.client_token, settings.client_token_prefix),
         ):
             if value and not value.startswith(prefix):
-                raise ValueError(f"{name} must be a Sandbox credential.")
+                raise ValueError(f"{name} must be a {environment} credential.")
         for name, value in (
             ("PADDLE_GAME_PACK_PRICE_ID", settings.pack_price_id),
             ("PADDLE_PLUS_MONTHLY_PRICE_ID", settings.plus_price_id),
@@ -61,10 +63,18 @@ class PaddleSettings:
         return settings
 
     @property
+    def api_key_prefix(self):
+        return "pdl_sdbx_" if self.environment == "sandbox" else "pdl_live_"
+
+    @property
+    def client_token_prefix(self):
+        return "test_" if self.environment == "sandbox" else "live_"
+
+    @property
     def preview_configured(self):
         return bool(
-            self.environment == "sandbox"
-            and self.client_token.startswith("test_")
+            self.environment in {"sandbox", "production"}
+            and self.client_token.startswith(self.client_token_prefix)
             and self.pack_price_id
             and self.plus_price_id
         )
@@ -73,7 +83,7 @@ class PaddleSettings:
     def configured(self):
         return (
             self.preview_configured
-            and self.api_key.startswith("pdl_sdbx_")
+            and self.api_key.startswith(self.api_key_prefix)
             and all(
                 (
                     self.api_key,
@@ -87,9 +97,11 @@ class PaddleSettings:
 
     @property
     def base_url(self):
-        if self.environment != "sandbox":
-            raise ValueError("PADDLE_ENV must explicitly be sandbox.")
-        return "https://sandbox-api.paddle.com"
+        if self.environment == "sandbox":
+            return "https://sandbox-api.paddle.com"
+        if self.environment == "production":
+            return "https://api.paddle.com"
+        raise ValueError("PADDLE_ENV must explicitly be sandbox or production.")
 
 
 class CheckoutInput(BaseModel):

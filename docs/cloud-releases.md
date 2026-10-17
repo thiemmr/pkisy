@@ -19,11 +19,11 @@
 
 ## 一次性：首次在云服务器上线
 
-域名尚未配置时，可以先部署私有预览容器。准备好源码和服务器自己的 `.env.production` 后，使用以下命令；数据库卷与后续生产部署相同：
+域名尚未配置时，可以先部署私有预览容器。准备好源码和服务器自己的 `/home/.env.production` 后，使用以下命令；数据库卷与后续生产部署相同：
 
 ```bash
-docker compose --env-file .env.production -f compose.production.yaml -f compose.bootstrap.yaml build app
-docker compose --env-file .env.production -f compose.production.yaml -f compose.bootstrap.yaml up -d --wait postgres redis app
+docker compose --env-file /home/.env.production -f compose.production.yaml -f compose.bootstrap.yaml build app
+docker compose --env-file /home/.env.production -f compose.production.yaml -f compose.bootstrap.yaml up -d --wait postgres redis app
 curl --fail http://127.0.0.1:8000/api/health
 ```
 
@@ -32,27 +32,27 @@ curl --fail http://127.0.0.1:8000/api/health
 DNS 就绪后，按下面的正式启动命令运行，不再叠加 `compose.bootstrap.yaml`。应用容器会被重新创建，恢复安全 Cookie 和 HTTPS 来源配置，移除临时端口映射，并启动 Caddy；数据卷保留。首次对外开放前再执行 `release.py init`。
 
 1. 按 [生产部署指南](deploy-digitalocean.md) 准备 Linux、Docker、域名解析和防火墙，上传或克隆完整仓库到 `/opt/piksy`。只开放必要的 80/443 和管理端口，数据库与应用端口不对公网发布。
-2. 创建服务器自己的 `.env.production`，填写域名、数据库密码、AI 和登录配置。不要覆盖既有配置，不要把真实配置提交到 Git。
+2. 创建服务器自己的 `/home/.env.production`，填写域名、数据库密码、AI 和登录配置。不要覆盖既有配置，不要把真实配置提交到 Git。
 3. 在服务器项目根目录启动初始版本：
 
 ```bash
 cd /opt/piksy
-docker compose --env-file .env.production -f compose.production.yaml config --quiet
-docker compose --env-file .env.production -f compose.production.yaml up -d --build
+docker compose --env-file /home/.env.production -f compose.production.yaml config --quiet
+docker compose --env-file /home/.env.production -f compose.production.yaml up -d --build
 curl --fail https://你的实际域名/api/health
 ```
 
 4. **在邀请用户之前**接入发布代理：
 
 ```bash
-python3 scripts/release.py init
-python3 scripts/release.py status
+python3 scripts/release.py --env-file /home/.env.production init
+python3 scripts/release.py --env-file /home/.env.production status
 curl --fail https://你的实际域名/api/health
 ```
 
 `init` 会复用原数据库和证书卷，把 Caddy 的配置改为挂载运行目录；这一次会重建 Caddy，已有连接可能断开。后续 switch 仅重载配置。若接入的是已经有用户的生产环境，这一步安排维护窗口。
 
-脚本默认 Compose 项目名是生产文件中的 `piksy`。原来如果使用了其他 `-p` 名称，每次脚本调用都需要指定相同项目，例如 `python3 scripts/release.py --project mysite status`。脚本发现该项目没有运行中的 PostgreSQL/Redis 时会停止，不会另建一个空数据库。环境文件也可用 `--env-file /绝对路径/.env.production` 指定。
+脚本默认 Compose 项目名是生产文件中的 `piksy`。原来如果使用了其他 `-p` 名称，每次脚本调用都需要指定相同项目，例如 `python3 scripts/release.py --env-file /home/.env.production --project mysite status`。脚本发现该项目没有运行中的 PostgreSQL/Redis 时会停止，不会另建一个空数据库。环境文件也可用 `--env-file /绝对路径/.env.production` 指定。
 
 初始化后，不要再用原来单文件的 `up -d --build` 做日常发布，否则可能重新创建旧入口配置。也不要对整个双版本配置运行无服务名的 `up`、`down`、`--remove-orphans` 或 `down -v`。
 
@@ -70,7 +70,7 @@ git pull --ff-only
 第一次发布选 blue；为每次构建使用独立版本号：
 
 ```bash
-python3 scripts/release.py prepare blue v2026-10-16-1
+python3 scripts/release.py --env-file /home/.env.production prepare blue v2026-10-16-1
 ```
 
 脚本依次执行：
@@ -84,7 +84,7 @@ python3 scripts/release.py prepare blue v2026-10-16-1
 可以查看候选容器日志：
 
 ```bash
-docker compose --env-file .env.production \
+docker compose --env-file /home/.env.production \
   -f compose.production.yaml -f compose.release.yaml \
   logs --tail=100 app-blue
 ```
@@ -92,9 +92,9 @@ docker compose --env-file .env.production \
 确认独立测试环境中的功能验证已通过、候选服务正常，再切换：
 
 ```bash
-python3 scripts/release.py switch blue
+python3 scripts/release.py --env-file /home/.env.production switch blue
 curl --fail https://你的实际域名/api/health
-python3 scripts/release.py status
+python3 scripts/release.py --env-file /home/.env.production status
 ```
 
 切换前还会从 Caddy 容器访问候选健康接口，验证代理可达。切换用 Caddy 的配置验证和 reload，失败时尝试恢复原配置；旧容器始终保留。正式域名下再验证首页、登录、两个独立浏览器加入同一房间、提交答案和刷新恢复。涉及真实 AI 调用的检查会消耗供应商用量。
@@ -102,8 +102,8 @@ python3 scripts/release.py status
 下次发布可准备 green：
 
 ```bash
-python3 scripts/release.py prepare green v2026-10-17-1
-python3 scripts/release.py switch green
+python3 scripts/release.py --env-file /home/.env.production prepare green v2026-10-17-1
+python3 scripts/release.py --env-file /home/.env.production switch green
 ```
 
 ## 出现问题时回退
@@ -111,13 +111,13 @@ python3 scripts/release.py switch green
 从 green 切回仍在运行的 blue：
 
 ```bash
-python3 scripts/release.py switch blue
+python3 scripts/release.py --env-file /home/.env.production switch blue
 ```
 
 首次从原始 `app` 升级到 blue 后，需要回原始版本时：
 
 ```bash
-python3 scripts/release.py switch app
+python3 scripts/release.py --env-file /home/.env.production switch app
 ```
 
 回退同样先检查目标健康状态。**这是流量回退，不是数据库回退。** 如果新版已经写入旧版不认识的数据、修改解说版本或执行不兼容迁移，切回旧版并不安全，应先处理兼容问题。不要为了普通代码回退直接恢复发布前的数据库备份，那会丢失备份后用户新增的数据。
@@ -137,8 +137,8 @@ python3 scripts/release.py switch app
 例如当前流量在 green，确认 blue 可退役后：
 
 ```bash
-python3 scripts/release.py status
-docker compose --env-file .env.production \
+python3 scripts/release.py --env-file /home/.env.production status
+docker compose --env-file /home/.env.production \
   -f compose.production.yaml -f compose.release.yaml \
   stop app-blue
 ```

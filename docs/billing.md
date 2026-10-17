@@ -22,22 +22,55 @@
 
 数据库变更为 `011_billing`。SQLite / PostgreSQL 启动自动迁移；PostgreSQL 独立增量脚本为 `backend/migrations/011_billing.sql`，完整 Schema 为 `docs/schema.sql`。
 
-## Paddle Sandbox 配置
+## Paddle 环境配置
 
-当前运行时只接受明确的 `PADDLE_ENV=sandbox`；缺失、拼错或 production 都会停止启动，不会回退到任何环境。非空 API Key 必须为 `pdl_sdbx_` 前缀，Client Token 必须为 `test_` 前缀。服务器所有 Paddle 请求带 `Paddle-Version: 1`，仅发送到 `https://sandbox-api.paddle.com`。
+运行时必须明确设置 `PADDLE_ENV=sandbox` 或 `PADDLE_ENV=production`；`live` 是 `production` 的别名。缺失或拼错会停止启动，不会自动选择支付环境。前后端校验密钥与环境匹配，服务端请求带 `Paddle-Version: 1`。
 
-两个商品已经存在并经过 API 校验，真实 IDs 见 [映射](paddle-product-map.md)。环境变量为：
+| 环境 | API Key 前缀 | Client Token 前缀 | 后端 API |
+| --- | --- | --- | --- |
+| sandbox | `pdl_sdbx_` | `test_` | `https://sandbox-api.paddle.com` |
+| production（Live） | `pdl_live_` | `live_` | `https://api.paddle.com` |
+
+此前 Sandbox 商品的 IDs 见 [映射](paddle-product-map.md)，不能直接用于 Live。环境变量为：
 
 - `PADDLE_API_KEY`：只在后端读取。
 - `PADDLE_CLIENT_TOKEN`：公开客户端 Token，经 `/api/billing/config` 返回；不写进前端源码。
-- `PADDLE_GAME_PACK_PRICE_ID` / `PADDLE_PLUS_MONTHLY_PRICE_ID`：真实 Sandbox Price IDs，不使用虚构占位 ID。
+- `PADDLE_GAME_PACK_PRICE_ID` / `PADDLE_PLUS_MONTHLY_PRICE_ID`：所选环境中的真实 Price IDs，不使用虚构占位 ID。
 - `PADDLE_WEBHOOK_SECRET`：当前通知目标的 Secret。未配置时，价格预览可用，购买保持禁用，Webhook 返回 503。
 
-**需要用户手动完成的 Dashboard 设置：**
+**Sandbox Dashboard 设置：**
 
 1. Sandbox Dashboard → Checkout → Checkout settings → **Default payment link**，填写本地测试站点，例如 `http://localhost:8000/`。Sandbox 支持 localhost，本项目不会通过 API 修改该设置。
 2. 有公网 HTTPS 站点或 tunnel 后，在 Developer tools → Notifications 创建 URL 目标 `https://你的站点/api/billing/paddle/webhook`，填入对应 `PADDLE_WEBHOOK_SECRET` 并重启后端。Paddle 无法访问用户电脑的 localhost。
 3. 订阅 `transaction.created`、`transaction.updated`、`transaction.completed` 及 `subscription.created`、`subscription.activated`、`subscription.updated`、`subscription.past_due`、`subscription.canceled`、`subscription.paused`、`subscription.resumed`。
+
+## 正式站点开启 Live
+
+在服务器 `/home/.env.production` 中保留已有数据库、登录、邮件和管理员配置，仅填写或更新以下支付字段。生产 Compose 从该文件读取支付配置，不再用空值覆盖。
+
+```dotenv
+PADDLE_ENV=production
+PADDLE_API_KEY=替换为Live后台的pdl_live_开头API密钥
+PADDLE_CLIENT_TOKEN=替换为Live后台的live_开头客户端Token
+PADDLE_WEBHOOK_SECRET=替换为Live通知目标的签名密钥
+PADDLE_GAME_PACK_PRICE_ID=替换为Live游戏包的pri_开头价格ID
+PADDLE_PLUS_MONTHLY_PRICE_ID=替换为Live月订阅的pri_开头价格ID
+```
+
+这些是说明性占位符，必须替换后再启动。保留空凭证时结账关闭；填入不匹配环境的凭证时启动失败，错误不会回显密钥。
+
+1. 在 Paddle Live 后台配置正式网站域名并完成所需审批。Default payment link 使用包含 Paddle.js 的正式页面，例如 `https://www.piksy.party/price`。Live 不能使用 localhost。
+2. 创建 Live 商品和价格。当前业务校验要求 Game Pack 为 **USD 4.99 一次性付款**，Plus 为 **USD 9.99 每月**；两者均为 active 且无试用期。填写 Price ID（`pri_...`），不是 Product ID。显示给访客的本地货币和税费仍由 Paddle 计算。
+3. Live API Key 需要读取价格、创建交易和更新订阅的权限。创建对应 Live 客户端 Token；API Key 和 Webhook Secret 只留在服务端。
+4. 在 Live 通知设置创建 `https://www.piksy.party/api/billing/paddle/webhook`，选择真实事件投递，并订阅上面列出的交易与订阅事件。将这个目标的 Secret 写入配置；不要沿用 Sandbox Secret。
+5. 更新代码并重新构建应用镜像，重建应用容器。操作命令见 [生产部署指南](deploy-digitalocean.md)。配置接口 `/api/billing/config` 应返回 `environment: "production"`、`preview_enabled: true`、`checkout_enabled: true`；这只证明配置齐全，不证明 Paddle 已批准或付款成功。
+6. 部署后分别验收两种套餐的结账和签名通知到账，确认重复投递不重复发放、取消订阅在周期末生效。自动化测试模拟了 Paddle，不代表完成真实 Live 收款验收。
+
+Sandbox 与 Live 的账号、价格和通知配置相互独立，勿在正式数据库中反复切换环境。已有测试订单或测试赠送权益不会因切换环境而自动转换成 Live 订单，也不会自动删除。
+
+依据：[Paddle 上线说明](https://developer.paddle.com/build/go-live-checklist/)、[Paddle.js 环境配置](https://developer.paddle.com/paddle-js/methods/paddle-environment-set/)。
+
+2026-10-17 本地验证：后端 billing 与 paddle_catalog 共 74 项通过；Chrome 浏览器支付集成 15 项通过；前端 TypeScript 与生产构建通过。生产 Compose 用虚构凭证分别验证 Sandbox、Live 配置传入，确认支付、管理员与邮件字段不被覆盖。下单、通知和浏览器 Paddle SDK 均使用模拟数据，未向真实支付 API 下单，也未部署到服务器。
 
 ## Pricing 与结账
 

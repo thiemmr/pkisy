@@ -24,11 +24,11 @@
 在服务器项目目录执行（不覆盖已有配置）：
 
 ```bash
-test -f .env.production || cp .env.production.example .env.production
-chmod 600 .env.production
+test -f /home/.env.production || cp .env.production.example /home/.env.production
+chmod 600 /home/.env.production
 ```
 
-编辑 `.env.production`：
+编辑 `/home/.env.production`（生产 Compose 默认直接读取该路径，无需 export）：
 
 - `PIKSY_DOMAIN` 填实际域名，不带协议、端口或路径。
 - `POSTGRES_PASSWORD` 使用 `openssl rand -hex 32` 生成的随机值。数据库初始化后不要随意更改；数据库已有密码不会随环境变量自动变更。
@@ -39,15 +39,15 @@ chmod 600 .env.production
 
 生产 Compose 自动设置 HTTPS 来源、Secure Cookie 和 Google 回调，Caddy 负责证书签发与续期，代理 WebSocket。[HTTPS](https://caddyserver.com/docs/automatic-https)、[代理说明](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy)
 
-当前付款代码只接受 Paddle Sandbox。这份生产配置明确关闭结账并清空支付凭证，可以开放试玩和管理员赠送；正式收款必须另行实现并验证 Live 环境，不能直接将环境变量改为 production。
+正式收款使用 `PADDLE_ENV=production`，并在同一配置文件中填写 Live API Key、客户端 Token、Webhook Secret 和两种套餐的 Price ID。生产 Compose 不再覆盖这些值。未填齐时购买保持关闭；完整字段、商品金额和 Dashboard 设置见 [Live 支付配置](billing.md#正式站点开启-live)。
 
 ## 启动与验收
 
 ```bash
-docker compose --env-file .env.production -f compose.production.yaml config --quiet
-docker compose --env-file .env.production -f compose.production.yaml up -d --build
-docker compose --env-file .env.production -f compose.production.yaml ps
-docker compose --env-file .env.production -f compose.production.yaml logs --tail=100 app caddy
+docker compose -p piksy --env-file /home/.env.production -f compose.production.yaml config --quiet
+docker compose -p piksy --env-file /home/.env.production -f compose.production.yaml up -d --build
+docker compose -p piksy --env-file /home/.env.production -f compose.production.yaml ps
+docker compose -p piksy --env-file /home/.env.production -f compose.production.yaml logs --tail=100 app caddy
 curl --fail https://实际域名/api/health
 ```
 
@@ -55,7 +55,7 @@ curl --fail https://实际域名/api/health
 
 健康检查使用 `GET /api/health`，成功时返回 JSON `status: "ok"`；数据库或已配置的 Redis 不可用时返回 HTTP 503。`/health` 是兼容地址，也返回同样的 JSON。Docker 探活同时验证 HTTP 状态和 JSON 的 `status`，不会把首页 HTML 当作成功。`ai_configured` 只表示模型配置已填写，探活不会调用付费 AI 接口。
 
-确认生成/创建/加入/提交/结果、两个独立浏览器的实时同步、登录和退出、恢复刷新、额度与赠送、回收站恢复和删除都在正式域名下正常。购买按钮应显示未开放；不进行真实扣款。数据库和容器实机验证必须在服务器准备好之后执行；本机 Docker daemon 未启动时，Compose 语法检查不能代替容器运行验收。
+确认生成/创建/加入/提交/结果、两个独立浏览器的实时同步、登录和退出、恢复刷新、额度与赠送、回收站恢复和删除都在正式域名下正常。未配置支付时购买按钮应显示未开放；配置 Live 后需另外验收结账、回调到账与订阅取消。数据库和容器实机验证必须在服务器准备好之后执行；本机 Docker daemon 未启动时，Compose 语法检查不能代替容器运行验收。
 
 ## 更新与备份
 
@@ -66,13 +66,20 @@ curl --fail https://实际域名/api/health
 ```bash
 mkdir -p backups
 chmod 700 backups
-docker compose --env-file .env.production -f compose.production.yaml exec -T postgres pg_dump -U game -d most_likely > "backups/piksy-$(date -u +%Y%m%dT%H%M%SZ).sql"
+docker compose -p piksy --env-file /home/.env.production -f compose.production.yaml exec -T postgres pg_dump -U game -d most_likely > "backups/piksy-$(date -u +%Y%m%dT%H%M%SZ).sql"
 ```
 
 确认备份命令成功且文件非空，再上传更新的源码：
 
 ```bash
-docker compose --env-file .env.production -f compose.production.yaml up -d --build
+git pull --ff-only
+docker compose -p piksy --env-file /home/.env.production -f compose.production.yaml config --quiet
+docker compose -p piksy --env-file /home/.env.production -f compose.production.yaml build --pull app
+docker compose -p piksy --env-file /home/.env.production -f compose.production.yaml up -d --no-deps --no-build --force-recreate app
+docker compose -p piksy --env-file /home/.env.production -f compose.production.yaml ps app
+docker compose -p piksy --env-file /home/.env.production -f compose.production.yaml logs --tail=100 app
 ```
+
+如果 `git pull --ff-only` 因服务器本地修改失败，先处理差异，不要继续构建旧代码或强制重置配置。重建 app 会短暂中断服务；浏览器刷新后才加载新版支付代码。
 
 数据库、证书使用命名卷保存，重新构建不会重置。**不要使用 `down -v`**，它会删除这些数据卷。定期数据库备份与恢复演练仍需安排；Droplet 快照或备份可作为额外保障。

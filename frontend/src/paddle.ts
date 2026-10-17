@@ -31,10 +31,14 @@ export function getPaddleConfig() {
 
 export function getPaddle(config: PaddleConfig): Promise<Paddle> {
   if (
-    config.environment !== "sandbox" ||
-    !config.client_token?.startsWith("test_")
+    !["sandbox", "production"].includes(config.environment) ||
+    !config.client_token?.startsWith(
+      config.environment === "sandbox" ? "test_" : "live_",
+    )
   )
-    return Promise.reject(new Error("Sandbox checkout is not configured."));
+    return Promise.reject(
+      new Error("Payment environment or token is invalid."),
+    );
   if (initializedToken && initializedToken !== config.client_token)
     return Promise.reject(
       new Error("Payment settings changed. Please reload."),
@@ -42,7 +46,7 @@ export function getPaddle(config: PaddleConfig): Promise<Paddle> {
   initializedToken = config.client_token;
   // One shared promise also covers concurrent mounts and React StrictMode.
   paddlePromise ||= initializePaddle({
-    environment: "sandbox",
+    environment: config.environment === "sandbox" ? "sandbox" : "production",
     token: config.client_token,
     checkout: { settings: { displayMode: "overlay", variant: "one-page" } },
     eventCallback: (event) => {

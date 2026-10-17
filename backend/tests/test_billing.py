@@ -198,15 +198,19 @@ def test_migration_backfills_owned_rooms_once_and_preserves_credentials(setup):
         assert db.scalar(select(Participant.token_hash)) == token_hash
 
 
-@pytest.fixture
-def paddle(setup):
+@pytest.fixture(params=["sandbox", "production"])
+def paddle(setup, request):
     client, factory, google, _, app = setup
     user = login(client, google)
     payments = app.state.payments
     payments.settings = PaddleSettings(
-        "sandbox",
-        "pdl_sdbx_test_server_secret",
-        "test_public_client_token",
+        request.param,
+        "pdl_sdbx_test_server_secret"
+        if request.param == "sandbox"
+        else "pdl_live_test_server_secret",
+        "test_public_client_token"
+        if request.param == "sandbox"
+        else "live_public_client_token",
         "webhook-secret",
         "pri_pack",
         "pri_plus",
@@ -214,6 +218,14 @@ def paddle(setup):
     requests = []
 
     def transport(request):
+        expected_host = (
+            "sandbox-api.paddle.com"
+            if payments.settings.environment == "sandbox"
+            else "api.paddle.com"
+        )
+        assert request.url.host == expected_host
+        assert request.headers["Authorization"] == "Bearer " + payments.settings.api_key
+        assert request.headers["Paddle-Version"] == "1"
         requests.append(request)
         if request.method == "GET":
             plus = request.url.path.endswith("pri_plus")
@@ -295,7 +307,7 @@ def test_checkout_and_webhook_only_fulfill_once(paddle):
     order, checkout, token = purchase(paddle)
     assert (
         client.get("/api/billing/config").json()["client_token"]
-        == "test_public_client_token"
+        == paddle[3].settings.client_token
     )
     assert checkout["email"] == paddle[2]["email"]
     assert checkout["price_id"] == order.price_id
@@ -544,8 +556,8 @@ def test_imported_legacy_room_charges_creator_not_transferred_host(setup):
     original.close()
 
 
-@pytest.mark.parametrize("environment", [None, "", "production", "live", "typo"])
-def test_sandbox_environment_is_required(monkeypatch, environment):
+@pytest.mark.parametrize("environment", [None, "", "typo"])
+def test_explicit_payment_environment_is_required(monkeypatch, environment):
     if environment is None:
         monkeypatch.delenv("PADDLE_ENV", raising=False)
     else:
@@ -554,6 +566,41 @@ def test_sandbox_environment_is_required(monkeypatch, environment):
         PaddleSettings.from_env()
     with pytest.raises(ValueError):
         _ = PaddleSettings(environment=environment or "").base_url
+
+
+@pytest.mark.parametrize("environment", ["sandbox", "production", "live"])
+def test_payment_settings_select_matching_environment(monkeypatch, environment):
+    sandbox = environment == "sandbox"
+    values = {
+        "PADDLE_ENV": environment,
+        "PADDLE_API_KEY": "pdl_sdbx_fixture" if sandbox else "pdl_live_fixture",
+        "PADDLE_CLIENT_TOKEN": "test_fixture" if sandbox else "live_fixture",
+        "PADDLE_WEBHOOK_SECRET": "fixture-webhook-secret",
+        "PADDLE_GAME_PACK_PRICE_ID": "pri_" + "a" * 26,
+        "PADDLE_PLUS_MONTHLY_PRICE_ID": "pri_" + "b" * 26,
+    }
+    for key, value in values.items():
+        monkeypatch.setenv(key, value)
+    settings = PaddleSettings.from_env()
+    assert settings.environment == ("sandbox" if sandbox else "production")
+    assert settings.base_url == (
+        "https://sandbox-api.paddle.com" if sandbox else "https://api.paddle.com"
+    )
+    assert settings.configured and settings.preview_configured
+    for field, bad_value in (
+        ("PADDLE_API_KEY", "pdl_live_mismatch" if sandbox else "pdl_sdbx_mismatch"),
+        ("PADDLE_CLIENT_TOKEN", "live_mismatch" if sandbox else "test_mismatch"),
+    ):
+        with monkeypatch.context() as context:
+            context.setenv(field, bad_value)
+            with pytest.raises(ValueError) as error:
+                PaddleSettings.from_env()
+            assert field in str(error.value)
+            assert bad_value not in str(error.value)
+    for field in values.keys() - {"PADDLE_ENV"}:
+        with monkeypatch.context() as context:
+            context.setenv(field, "")
+            assert not PaddleSettings.from_env().configured
 
 
 @pytest.mark.parametrize(
@@ -593,7 +640,7 @@ def test_public_config_contains_only_public_fields(paddle, country, expected):
     )
     data = response.json()
     assert data["country_code"] == expected
-    assert data["environment"] == "sandbox"
+    assert data["environment"] == payments.settings.environment
     assert data["price_ids"] == {"pack": "pri_pack", "plus": "pri_plus"}
     assert data["preview_enabled"] and data["checkout_enabled"]
     assert payments.settings.api_key not in response.text

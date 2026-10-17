@@ -20,9 +20,23 @@ const quota = (paid = false) => ({
   can_create: true,
 });
 
-async function mockPaddle(page: Page, country: string | null = null) {
+async function mockPaddle(
+  page: Page,
+  country: string | null = null,
+  environment = "sandbox",
+  clientToken = environment === "sandbox"
+    ? "test_browser_fixture"
+    : "live_browser_fixture",
+) {
   await page.route("**/api/billing/config", (route) =>
-    route.fulfill({ json: { ...config, country_code: country } }),
+    route.fulfill({
+      json: {
+        ...config,
+        country_code: country,
+        environment,
+        client_token: clientToken,
+      },
+    }),
   );
   await page.addInitScript(() => {
     const state = {
@@ -30,6 +44,7 @@ async function mockPaddle(page: Page, country: string | null = null) {
       previews: [] as unknown[],
       checkouts: [] as unknown[],
       environment: "",
+      token: "",
     };
     Object.assign(window, { paddleTest: state });
     const paddle = {
@@ -40,9 +55,11 @@ async function mockPaddle(page: Page, country: string | null = null) {
         },
       },
       Initialize: (options: {
+        token: string;
         eventCallback: (event: { name: string }) => void;
       }) => {
         state.initializes++;
+        state.token = options.token;
         paddle.Initialized = true;
         Object.assign(window, {
           mockComplete: () =>
@@ -115,87 +132,122 @@ async function account(page: Page, paid: () => boolean = () => false) {
   );
 }
 
-for (const country of [null, "JP", "KR"]) {
-  test(`uses Paddle formatted totals without reformatting (${country || "IP"})`, async ({
-    page,
-  }) => {
-    await mockPaddle(page, country);
-    await page.goto("/price");
-    await expect(page.locator('[data-price-source="paddle"]')).toHaveCount(2);
-    await expect(page.locator(".price-page")).toContainText(
-      country === "JP" ? "¥731" : country === "KR" ? "₩6,879" : "€4,71",
-    );
-    const state = await page.evaluate(
-      () =>
-        (
-          window as unknown as {
-            paddleTest: {
-              initializes: number;
-              previews: { address?: { countryCode: string } }[];
-              environment: string;
-            };
-          }
-        ).paddleTest,
-    );
-    expect(state.initializes).toBe(1);
-    expect(state.environment).toBe("sandbox");
-    expect(state.previews).toHaveLength(1);
-    if (country) expect(state.previews[0].address?.countryCode).toBe(country);
-    else expect(state.previews[0]).not.toHaveProperty("address");
-  });
+for (const environment of ["sandbox", "production"]) {
+  for (const country of [null, "JP", "KR"]) {
+    test(`${environment} uses Paddle formatted totals without reformatting (${country || "IP"})`, async ({
+      page,
+    }) => {
+      await mockPaddle(page, country, environment);
+      await page.goto("/price");
+      await expect(page.locator('[data-price-source="paddle"]')).toHaveCount(2);
+      await expect(page.locator(".price-page")).toContainText(
+        country === "JP" ? "¥731" : country === "KR" ? "₩6,879" : "€4,71",
+      );
+      const state = await page.evaluate(
+        () =>
+          (
+            window as unknown as {
+              paddleTest: {
+                initializes: number;
+                previews: { address?: { countryCode: string } }[];
+                environment: string;
+                token: string;
+              };
+            }
+          ).paddleTest,
+      );
+      expect(state.initializes).toBe(1);
+      expect(state.environment).toBe(environment);
+      expect(state.token).toBe(
+        environment === "sandbox"
+          ? "test_browser_fixture"
+          : "live_browser_fixture",
+      );
+      expect(state.previews).toHaveLength(1);
+      if (country) expect(state.previews[0].address?.countryCode).toBe(country);
+      else expect(state.previews[0]).not.toHaveProperty("address");
+    });
+  }
+
+  for (const kind of ["pack", "plus"] as const) {
+    test(`${environment} ${kind} opens the matching server transaction, overlay and one-page with email`, async ({
+      page,
+    }) => {
+      await mockPaddle(page, null, environment);
+      await account(page);
+      await page.route("**/api/billing/checkout", (route) => {
+        expect(route.request().postDataJSON()).toMatchObject({
+          kind,
+          price_id: config.price_ids[kind],
+        });
+        return route.fulfill({
+          json: {
+            completed: false,
+            transaction_id: "txn_test_" + kind,
+            purchase_id: "order_" + kind,
+            price_id: config.price_ids[kind],
+            email: "alex@example.test",
+          },
+        });
+      });
+      await page.goto("/price");
+      await expect(page.locator('[data-price-source="paddle"]')).toHaveCount(2);
+      await page.goto("/me");
+      await page.getByRole("link", { name: "Credits and plans" }).click();
+      await expect(page).toHaveURL(/\/price$/);
+      await page
+        .getByRole("button", {
+          name: kind === "pack" ? "Get 10 Games" : "Get Plus",
+          exact: true,
+        })
+        .click();
+      await expect(page.locator("#mock-paddle")).toBeVisible();
+      const state = await page.evaluate(
+        () =>
+          (
+            window as unknown as {
+              paddleTest: { initializes: number; checkouts: unknown[] };
+            }
+          ).paddleTest,
+      );
+      expect(state.initializes).toBe(1);
+      expect(state.checkouts[0]).toMatchObject({
+        transactionId: "txn_test_" + kind,
+        customer: { email: "alex@example.test" },
+        settings: { displayMode: "overlay", variant: "one-page" },
+      });
+      expect(JSON.stringify(state.checkouts[0])).toContain(
+        "/me?purchase=order_" + kind,
+      );
+    });
+  }
 }
 
-for (const kind of ["pack", "plus"] as const) {
-  test(`${kind} opens the matching server transaction, overlay and one-page with email`, async ({
+for (const [environment, token] of [
+  ["production", "test_wrong_environment"],
+  ["sandbox", "live_wrong_environment"],
+  ["typo", "live_fixture"],
+]) {
+  test(`rejects ${environment} with ${token} before loading Paddle`, async ({
     page,
   }) => {
-    await mockPaddle(page);
+    await mockPaddle(page, null, environment, token);
     await account(page);
-    await page.route("**/api/billing/checkout", (route) => {
-      expect(route.request().postDataJSON()).toMatchObject({
-        kind,
-        price_id: config.price_ids[kind],
-      });
-      return route.fulfill({
-        json: {
-          completed: false,
-          transaction_id: "txn_test_" + kind,
-          purchase_id: "order_" + kind,
-          price_id: config.price_ids[kind],
-          email: "alex@example.test",
-        },
-      });
-    });
     await page.goto("/price");
-    await expect(page.locator('[data-price-source="paddle"]')).toHaveCount(2);
-    await page.goto("/me");
-    await page.getByRole("button", { name: "Credits and plans" }).click();
-    const dialog = page.getByRole("dialog", { name: "My game credits" });
-    await dialog
-      .getByRole("button", {
-        name: kind === "pack" ? "Get 10 Games" : "Get Plus",
-        exact: true,
-      })
-      .click();
-    await expect(dialog).not.toBeVisible();
-    await expect(page.locator("#mock-paddle")).toBeVisible();
-    const state = await page.evaluate(
-      () =>
-        (
-          window as unknown as {
-            paddleTest: { initializes: number; checkouts: unknown[] };
-          }
-        ).paddleTest,
+    await expect(page.locator(".price-page").getByRole("status")).toContainText(
+      "Prices are unavailable",
     );
-    expect(state.initializes).toBe(1);
-    expect(state.checkouts[0]).toMatchObject({
-      transactionId: "txn_test_" + kind,
-      customer: { email: "alex@example.test" },
-      settings: { displayMode: "overlay", variant: "one-page" },
-    });
-    expect(JSON.stringify(state.checkouts[0])).toContain(
-      "/me?purchase=order_" + kind,
-    );
+    await expect(page.locator('[data-price-source="paddle"]')).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Purchases coming soon" }).first(),
+    ).toBeDisabled();
+    expect(
+      await page.evaluate(
+        () =>
+          (window as unknown as { paddleTest: { initializes: number } })
+            .paddleTest.initializes,
+      ),
+    ).toBe(0);
   });
 }
 
