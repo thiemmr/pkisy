@@ -49,6 +49,7 @@ import { PageBack } from "./PageBack";
 import { BlogPage } from "./BlogPage";
 import { blogUi, useBlogText } from "./blogContent";
 import { PricingFaqPage } from "./PricingFaq";
+import { LegalLinks, LegalPage } from "./LegalPages";
 import { AccountEntry, LoginModal, SaveResult, useAccount } from "./Account";
 import {
   CreditsNote,
@@ -121,11 +122,12 @@ function Layout({
       <main className={platform ? "platform-main" : "product-main"}>
         {children}
       </main>
-      <footer className={platform ? "platform-footer" : undefined}>
+      <footer className={`site-footer${platform ? " platform-footer" : ""}`}>
         <span>{t("一点好奇，一群朋友。")}</span>
-        <span>
+        <span className="footer-signoff">
           MADE FOR GOOD COMPANY <Heart size={12} />
         </span>
+        <LegalLinks footer />
       </footer>
     </>
   );
@@ -1040,7 +1042,9 @@ export default function App() {
                       ? "/me/trash"
                       : /^\/blog(?:\/[a-z0-9-]+)?$/.test(blogReturn)
                         ? blogReturn
-                        : "/app",
+                        : ["/terms", "/privacy", "/refund"].includes(blogReturn)
+                          ? blogReturn
+                          : "/app",
           search: "",
           hash: "",
         }
@@ -1106,6 +1110,13 @@ export default function App() {
             </Layout>
           }
         />
+        {(["terms", "privacy", "refund"] as const).map((policy) => (
+          <Route
+            key={policy}
+            path={`/${policy}`}
+            element={<Layout platform><LegalPage policy={policy} /></Layout>}
+          />
+        ))}
         <Route
           path="/me"
           element={
