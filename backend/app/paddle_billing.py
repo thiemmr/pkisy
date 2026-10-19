@@ -492,6 +492,8 @@ class PaddleBilling:
                 sub = billing.active_subscription(db, user)
                 if not sub:
                     raise HTTPException(404, "没有有效订阅")
+                if sub.provider != "paddle":
+                    raise HTTPException(409, "请通过原支付平台的收据链接管理该订阅。")
                 sid = sub.id
                 if sub.cancel_at_period_end:
                     return {"cancel_at_period_end": True}

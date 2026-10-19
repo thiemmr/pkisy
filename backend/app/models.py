@@ -221,6 +221,10 @@ class BillingPurchase(Base):
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
     kind: Mapped[str] = mapped_column(String(16))
+    provider: Mapped[str] = mapped_column(
+        String(16), default="paddle", server_default="paddle"
+    )
+    checkout_url: Mapped[str | None] = mapped_column(String(2048), nullable=True)
     price_id: Mapped[str] = mapped_column(String(64))
     transaction_id: Mapped[str | None] = mapped_column(
         String(64), nullable=True, unique=True
@@ -236,6 +240,10 @@ class BillingSubscription(Base):
     __tablename__ = "billing_subscriptions"
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    provider: Mapped[str] = mapped_column(
+        String(16), default="paddle", server_default="paddle"
+    )
+    customer_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     status: Mapped[str] = mapped_column(String(24))
     period_end: Mapped[int] = mapped_column(Integer, default=0)
     cancel_at_period_end: Mapped[bool] = mapped_column(Boolean, default=False)

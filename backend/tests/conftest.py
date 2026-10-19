@@ -14,6 +14,7 @@ class UnconfiguredProvider:
 
 @pytest.fixture(autouse=True)
 def disable_default_analysis_provider(monkeypatch):
+    monkeypatch.setenv("BILLING_PROVIDER", "paddle")
     # Real primary/backup credentials in .env must never turn unit tests into
     # paid live calls. Tests that exercise configuration supply their own keys.
     for key in ("AI_API_KEY", "OPENAI_API_KEY", "AI_BACKUP_API_KEY"):

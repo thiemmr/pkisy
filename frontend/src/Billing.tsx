@@ -21,11 +21,11 @@ import {
 import { useLanguage } from "./i18n";
 import "./billing.css";
 import {
-  getPaddleConfig,
+  getPaymentConfig,
   previewPrices,
   openCheckout,
-  type PaddleConfig,
-} from "./paddle";
+  type PaymentConfig,
+} from "./payments";
 
 const words: Record<string, [string, string, string]> = {
   "创建额度已用完，请查看可用方案。": [
@@ -503,10 +503,11 @@ export function PricingCards({
 }) {
   const t = useBillingText();
   const pt = usePriceText();
+  const { language } = useLanguage();
   const { user, billing, refresh } = useAccount();
   const location = useLocation();
   const navigate = useNavigate();
-  const [config, setConfig] = useState<PaddleConfig | null>(null);
+  const [config, setConfig] = useState<PaymentConfig | null>(null);
   const [prices, setPrices] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -515,7 +516,7 @@ export function PricingCards({
   useEffect(() => {
     let active = true;
     setPriceError(false);
-    void getPaddleConfig()
+    void getPaymentConfig()
       .then(async (data) => {
         if (active) setConfig(data);
         if (!data.preview_enabled) return;
@@ -540,10 +541,13 @@ export function PricingCards({
     try {
       const data = await api<{
         completed: boolean;
+        awaiting_confirmation?: boolean;
         transaction_id: string;
         purchase_id: string;
         price_id: string;
         email: string | null;
+        provider?: string;
+        checkout_url?: string;
       }>(
         "/billing/checkout",
         "POST",
@@ -555,8 +559,8 @@ export function PricingCards({
         undefined,
         { timeoutMs: 30000 },
       );
-      if (data.completed) {
-        clearPendingToken("purchase:" + kind);
+      if (data.completed || data.awaiting_confirmation) {
+        if (data.completed) clearPendingToken("purchase:" + kind);
         await refresh();
         onNavigate?.();
         navigate(`/me?purchase=${encodeURIComponent(data.purchase_id)}`);
@@ -642,7 +646,7 @@ export function PricingCards({
                     ? "free"
                     : config &&
                         prices[config.price_ids[plan.key as "pack" | "plus"]]
-                      ? "paddle"
+                      ? config?.provider || "paddle"
                       : "base"
                 }
               >
@@ -721,6 +725,19 @@ export function PricingCards({
           </article>
         ))}
       </div>
+      {config?.provider === "creem" && (
+        <p className="pricing-provider-note">
+          {
+            {
+              "zh-CN":
+                "价格以美元显示，适用税费与最终金额以 Creem 结账页为准。",
+              en: "Prices are in USD. Applicable taxes and the final total are shown at Creem checkout.",
+              ja: "価格は米ドルです。適用税と最終金額は Creem の決済画面に表示されます。",
+              ko: "가격은 USD 기준입니다. 세금과 최종 금액은 Creem 결제 화면에 표시됩니다.",
+            }[language]
+          }
+        </p>
+      )}
       {error && (
         <p role="alert" className="error-note">
           {error}

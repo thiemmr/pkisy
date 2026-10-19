@@ -13,7 +13,7 @@ export const legalSite = {
   email: "m1285539569@gmail.com",
   operatorName: "Piksy",
   countryOrRegion: l("中国北京", "Beijing, China", "中国・北京", "중국 베이징"),
-  updatedAt: "2026-10-17",
+  updatedAt: "2026-10-18",
 };
 
 export type PolicyKey = "terms" | "privacy" | "refund";
@@ -37,6 +37,12 @@ export const legalUi = {
   contact: l("联系我们", "Contact us", "お問い合わせ", "문의하기"),
   email: l("联系邮箱", "Contact email", "連絡先メール", "연락 이메일"),
   operator: l("运营方", "Operator", "運営者", "운영자"),
+  paymentProvider: l(
+    "付款由结账页与收据上列明的 Creem 或 Paddle 处理，其条款和隐私声明适用于对应交易。退款请先联系本页邮箱；旧订单仍由原支付服务商处理。",
+    "Payments are handled by Creem or Paddle as identified at checkout and on your receipt. That provider's terms and privacy notice apply to the transaction. Contact the email on this page first for refunds; existing orders remain with their original provider.",
+    "決済は画面と領収書に記載の Creem または Paddle が処理し、その規約とプライバシー通知が適用されます。返金はまず本ページのメールへご連絡ください。既存注文は元の決済事業者が取り扱います。",
+    "결제 화면과 영수증에 표시된 Creem 또는 Paddle이 결제를 처리하며 해당 업체의 약관과 개인정보 안내가 적용됩니다. 환불은 먼저 이 페이지의 이메일로 문의하세요. 기존 주문은 원래 결제 업체가 처리합니다.",
+  ),
   individual: l(
     "Piksy（个人运营）",
     "Piksy (individually operated)",
@@ -89,10 +95,10 @@ export const policies: Record<PolicyKey, Policy> = {
             "Piksy는 친구들과 즐기는 소셜 게임으로 '누가 가장 그럴까', '서로 얼마나 알까', '역할 테스트'를 제공합니다. 본 약관은 방문, 생성, 참여, 플레이, 공유에 적용됩니다. 데이터 처리와 환불은 각 정책에서 안내합니다.",
           ),
           l(
-            "使用服务前请阅读这些条款。购买时还需确认结账页显示的商品、价格、续费说明及适用的 Paddle 买家条款。",
-            "Read these terms before using the service. Before purchasing, also review the product, price, renewal information and applicable Paddle Buyer Terms shown at checkout.",
-            "利用前に本規約をお読みください。購入時には決済画面の商品、価格、更新条件と Paddle の購入者規約もご確認ください。",
-            "이용 전에 본 약관을 읽어주세요. 구매 전에는 결제 화면의 상품, 가격, 갱신 안내 및 Paddle 구매자 약관도 확인해주세요.",
+            "使用服务前请阅读这些条款。购买时还需确认结账页显示的商品、价格、续费说明及适用的支付服务商买家条款。",
+            "Read these terms before using the service. Before purchasing, also review the product, price, renewal information and the payment provider’s applicable Buyer Terms shown at checkout.",
+            "利用前に本規約をお読みください。購入時には決済画面の商品、価格、更新条件と決済事業者の購入者規約もご確認ください。",
+            "이용 전에 본 약관을 읽어주세요. 구매 전에는 결제 화면의 상품, 가격, 갱신 안내 및 결제 제공업체 구매자 약관도 확인해주세요.",
           ),
         ],
       },
@@ -158,10 +164,10 @@ export const policies: Record<PolicyKey, Policy> = {
             "Plus는 월 단위 자동 갱신 구독이며 현재 표시 가격은 US$9.99/월로 최종 조건은 결제 화면을 따릅니다. 활성 기간 동안 총 게임 생성 횟수는 무제한이며 게임 팩보다 먼저 적용됩니다. 인원, 문제 수, 동시 요청 제한은 적용되며 무제한 컴퓨팅 자원을 의미하지는 않습니다.",
           ),
           l(
-            "你可以在账号中的订阅管理入口，或 Paddle 收据邮件的管理订阅链接取消续费。取消后当前已付费周期继续有效，期末不再续费；取消续费不等于退款。到期后次数包余额保留，已有房间可按原规则继续，历史结果仍可查看。",
-            "Cancel renewal through subscription management in your account or the management link in your Paddle receipt. Benefits continue until the end of the paid period, with no next renewal. Cancellation is not a refund. After expiry, pack balances remain, existing games can continue under their rules and past results remain accessible.",
-            "アカウントの購読管理、または Paddle の領収メール内のリンクで更新停止できます。支払済み期間の終了までは特典が続き、その後は更新されません。解約は返金とは別です。終了後もパック残高、進行中のゲーム、履歴の閲覧は維持されます。",
-            "계정의 구독 관리 또는 Paddle 영수증 이메일의 관리 링크에서 갱신을 취소할 수 있습니다. 결제 기간 끝까지 혜택이 유지되며 다음 결제는 중단됩니다. 갱신 취소는 환불이 아닙니다. 만료 후에도 게임 팩 잔액, 기존 게임 진행과 지난 결과 열람은 유지됩니다.",
+            "你可以在账号中的订阅管理入口，或支付服务商收据邮件的管理订阅链接取消续费。取消后当前已付费周期继续有效，期末不再续费；取消续费不等于退款。到期后次数包余额保留，已有房间可按原规则继续，历史结果仍可查看。",
+            "Cancel renewal through subscription management in your account or the management link in your payment receipt. Benefits continue until the end of the paid period, with no next renewal. Cancellation is not a refund. After expiry, pack balances remain, existing games can continue under their rules and past results remain accessible.",
+            "アカウントの購読管理、または決済事業者の領収メール内のリンクで更新停止できます。支払済み期間の終了までは特典が続き、その後は更新されません。解約は返金とは別です。終了後もパック残高、進行中のゲーム、履歴の閲覧は維持されます。",
+            "계정의 구독 관리 또는 결제 제공업체 영수증 이메일의 관리 링크에서 갱신을 취소할 수 있습니다. 결제 기간 끝까지 혜택이 유지되며 다음 결제는 중단됩니다. 갱신 취소는 환불이 아닙니다. 만료 후에도 게임 팩 잔액, 기존 게임 진행과 지난 결과 열람은 유지됩니다.",
           ),
         ],
       },
@@ -175,15 +181,19 @@ export const policies: Record<PolicyKey, Policy> = {
         ),
         paragraphs: [
           l(
-            "付费购买通过 Paddle 完成，Paddle 是交易的授权经销商及 Merchant of Record，负责相应收款、税务与收据。结账适用 Paddle 买家条款；游戏功能由 Piksy 提供。退款申请方式和条件请阅读本站退款政策，你依法享有的消费者权利不受限制。",
-            "Paid purchases are made through Paddle as authorised reseller and Merchant of Record, handling payment, applicable taxes and receipts. Paddle Buyer Terms apply to checkout; Piksy provides the game service. See our Refund Policy for requests and eligibility. Mandatory consumer rights are not restricted.",
-            "購入は認定再販業者・Merchant of Record の Paddle を通じて行い、決済、該当する税、領収書を取り扱います。決済には Paddle の購入者規約が適用され、ゲームは Piksy が提供します。申請と条件は返金ポリシーをご確認ください。法定の消費者権利は制限されません。",
-            "유료 구매는 공인 리셀러이자 Merchant of Record인 Paddle을 통해 이루어지며 결제, 해당 세금, 영수증을 처리합니다. 결제에는 Paddle 구매자 약관이 적용되고 게임 서비스는 Piksy가 제공합니다. 신청과 조건은 환불 정책을 확인하세요. 법정 소비자 권리는 제한되지 않습니다.",
+            "付费购买通过支付服务商完成，支付服务商是交易的授权经销商及 Merchant of Record，负责相应收款、税务与收据。结账适用支付服务商买家条款；游戏功能由 Piksy 提供。退款申请方式和条件请阅读本站退款政策，你依法享有的消费者权利不受限制。",
+            "Paid purchases are made through the payment provider as authorised reseller and Merchant of Record, handling payment, applicable taxes and receipts. The payment provider’s Buyer Terms apply to checkout; Piksy provides the game service. See our Refund Policy for requests and eligibility. Mandatory consumer rights are not restricted.",
+            "購入は認定再販業者・Merchant of Record の決済事業者を通じて行い、決済、該当する税、領収書を取り扱います。決済には決済事業者の購入者規約が適用され、ゲームは Piksy が提供します。申請と条件は返金ポリシーをご確認ください。法定の消費者権利は制限されません。",
+            "유료 구매는 공인 리셀러이자 Merchant of Record인 결제 제공업체를 통해 이루어지며 결제, 해당 세금, 영수증을 처리합니다. 결제에는 결제 제공업체 구매자 약관이 적용되고 게임 서비스는 Piksy가 제공합니다. 신청과 조건은 환불 정책을 확인하세요. 법정 소비자 권리는 제한되지 않습니다.",
           ),
         ],
         links: [
           {
-            label: "Paddle Buyer Terms",
+            label: "Creem Buyer Terms",
+            href: "https://www.creem.io/buyer-terms",
+          },
+          {
+            label: "Paddle Buyer Terms (Paddle orders)",
             href: "https://www.paddle.com/legal/buyer-terms",
           },
         ],
@@ -393,10 +403,10 @@ export const policies: Record<PolicyKey, Policy> = {
         ),
         paragraphs: [
           l(
-            "我们按功能使用服务提供方：Google 用于可选登录、外部头像和 Google Fonts 字体；Paddle 用于结账与订阅；Resend 在配置启用后用于发送验证码及反馈通知；服务器、数据库和网络基础设施用于托管及运行。浏览器加载外部字体、头像或结账组件时，相应提供方也可能收到 IP 等连接信息。",
-            "Providers support specific functions: Google for optional sign-in, external avatars and Google Fonts; Paddle for checkout and subscriptions; Resend, when enabled, for verification and feedback emails; and hosting, database and network services for operation. Loading external fonts, avatars or checkout components may expose connection data such as IP addresses to those providers.",
-            "Google は任意ログイン・外部画像・Google Fonts、Paddle は決済・購読、Resend は有効時の認証・問い合わせメールに使用します。ホスティング、DB、ネットワークも運営に利用します。外部フォント、画像、決済の読み込みでは IP などの接続情報が提供者に送られる場合があります。",
-            "Google은 선택적 로그인·외부 아바타·Google Fonts, Paddle은 결제·구독, Resend는 활성화 시 인증 및 의견 이메일에 사용됩니다. 호스팅·데이터베이스·네트워크 서비스도 운영에 사용됩니다. 외부 글꼴, 아바타, 결제 구성요소 로딩 시 IP 등의 연결 정보가 제공자에게 전달될 수 있습니다.",
+            "我们按功能使用服务提供方：Google 用于可选登录、外部头像和 Google Fonts 字体；支付服务商用于结账与订阅；Resend 在配置启用后用于发送验证码及反馈通知；服务器、数据库和网络基础设施用于托管及运行。浏览器加载外部字体、头像或结账组件时，相应提供方也可能收到 IP 等连接信息。",
+            "Providers support specific functions: Google for optional sign-in, external avatars and Google Fonts; the payment provider for checkout and subscriptions; Resend, when enabled, for verification and feedback emails; and hosting, database and network services for operation. Loading external fonts, avatars or checkout components may expose connection data such as IP addresses to those providers.",
+            "Google は任意ログイン・外部画像・Google Fonts、決済事業者は決済・購読、Resend は有効時の認証・問い合わせメールに使用します。ホスティング、DB、ネットワークも運営に利用します。外部フォント、画像、決済の読み込みでは IP などの接続情報が提供者に送られる場合があります。",
+            "Google은 선택적 로그인·외부 아바타·Google Fonts, 결제 제공업체는 결제·구독, Resend는 활성화 시 인증 및 의견 이메일에 사용됩니다. 호스팅·데이터베이스·네트워크 서비스도 운영에 사용됩니다. 외부 글꼴, 아바타, 결제 구성요소 로딩 시 IP 등의 연결 정보가 제공자에게 전달될 수 있습니다.",
           ),
           l(
             "这些服务及其基础设施可能在你所在国家/地区以外处理数据。我们会在适用法律要求下落实相应的跨境处理依据和保障；如需了解涉及你的具体服务商、处理地点或相关安排，可通过联系邮箱询问。我们也可能为履行法律要求、保护安全或处理合法争议而披露必要数据。",
@@ -409,6 +419,10 @@ export const policies: Record<PolicyKey, Policy> = {
           {
             label: "Google Privacy Policy",
             href: "https://policies.google.com/privacy",
+          },
+          {
+            label: "Creem Privacy Notice",
+            href: "https://www.creem.io/privacy",
           },
           {
             label: "Paddle Privacy Policy",
@@ -516,19 +530,23 @@ export const policies: Record<PolicyKey, Policy> = {
         ),
         paragraphs: [
           l(
-            "本政策适用于通过 Paddle 购买的 Piksy 游戏次数包及 Plus 订阅。Paddle 作为授权经销商及 Merchant of Record 处理交易退款。Paddle 买家条款、退款政策及适用的强制性消费者法律同时适用；如你享有更高水平的法定或已承诺保护，以该保护为准。",
-            "This policy covers Piksy game packs and Plus purchases through Paddle, our authorised reseller and Merchant of Record. Paddle Buyer Terms, its Refund Policy and mandatory consumer laws also apply. Any higher statutory or promised protection remains available.",
-            "本ポリシーは Paddle 経由の Piksy ゲームパックと Plus に適用されます。認定再販業者・Merchant of Record の Paddle が返金を処理します。購入者規約、返金ポリシー、強行的な消費者法も適用され、より高い法定・約束済み保護がある場合はそれを優先します。",
-            "Paddle을 통한 Piksy 게임 팩과 Plus 구매에 적용됩니다. 공인 리셀러이자 Merchant of Record인 Paddle이 거래 환불을 처리합니다. Paddle 구매자 약관, 환불 정책 및 강행 소비자법이 함께 적용되며 더 높은 법적·약정상 보호가 있으면 이를 우선합니다.",
+            "本政策适用于通过支付服务商购买的 Piksy 游戏次数包及 Plus 订阅。支付服务商作为授权经销商及 Merchant of Record 处理交易退款。支付服务商买家条款、退款政策及适用的强制性消费者法律同时适用；如你享有更高水平的法定或已承诺保护，以该保护为准。",
+            "This policy covers Piksy game packs and Plus purchases through the payment provider, our authorised reseller and Merchant of Record. The payment provider’s Buyer Terms, its Refund Policy and mandatory consumer laws also apply. Any higher statutory or promised protection remains available.",
+            "本ポリシーは決済事業者経由の Piksy ゲームパックと Plus に適用されます。認定再販業者・Merchant of Record の決済事業者が返金を処理します。購入者規約、返金ポリシー、強行的な消費者法も適用され、より高い法定・約束済み保護がある場合はそれを優先します。",
+            "결제 제공업체를 통한 Piksy 게임 팩과 Plus 구매에 적용됩니다. 공인 리셀러이자 Merchant of Record인 결제 제공업체가 거래 환불을 처리합니다. 결제 제공업체 구매자 약관, 환불 정책 및 강행 소비자법이 함께 적용되며 더 높은 법적·약정상 보호가 있으면 이를 우선합니다.",
           ),
         ],
         links: [
           {
-            label: "Paddle Refund Policy",
+            label: "Creem Buyer Terms & Refunds",
+            href: "https://www.creem.io/buyer-terms",
+          },
+          {
+            label: "Paddle Refund Policy (Paddle orders)",
             href: "https://www.paddle.com/legal/refund-policy",
           },
           {
-            label: "Paddle Buyer Terms",
+            label: "Paddle Buyer Terms (Paddle orders)",
             href: "https://www.paddle.com/legal/buyer-terms",
           },
         ],
@@ -561,16 +579,16 @@ export const policies: Record<PolicyKey, Policy> = {
         ),
         paragraphs: [
           l(
-            "首次购买 Plus 后 14 天内可联系我们申请审核。续费交易、已使用会员服务或超过期限的申请会按具体情况、Paddle 政策和当地法定权利处理；不自动按未使用天数退款。重复扣费、未经授权的交易或持续故障导致付费功能无法使用，请尽快联系我们或 Paddle 核查。",
-            "Contact us within 14 days of your first Plus purchase to request a review. Renewals, used subscriptions and later requests are assessed according to the circumstances, Paddle policies and local statutory rights; unused days are not automatically refunded pro rata. Report duplicate charges, unauthorised transactions or persistent failures preventing paid features to us or Paddle promptly.",
-            "Plus 初回購入後14日以内に審査を依頼できます。更新、利用済み、期限後は事情、Paddle の方針、法定権利に従い、未使用日数の自動日割返金はありません。二重請求、不正取引、継続障害で有料機能を使えない場合は速やかにご相談ください。",
-            "Plus 첫 구매 후 14일 이내 검토를 요청할 수 있습니다. 갱신, 사용한 구독 및 기간 경과는 구체적 상황, Paddle 정책과 법정 권리에 따라 처리하며 미사용 일수는 자동 일할 환불되지 않습니다. 중복 청구, 무단 거래 또는 지속 장애로 유료 기능을 이용할 수 없으면 즉시 문의하세요.",
+            "首次购买 Plus 后 14 天内可联系我们申请审核。续费交易、已使用会员服务或超过期限的申请会按具体情况、支付服务商政策和当地法定权利处理；不自动按未使用天数退款。重复扣费、未经授权的交易或持续故障导致付费功能无法使用，请尽快联系我们或支付服务商核查。",
+            "Contact us within 14 days of your first Plus purchase to request a review. Renewals, used subscriptions and later requests are assessed according to the circumstances, the payment provider’s policies and local statutory rights; unused days are not automatically refunded pro rata. Report duplicate charges, unauthorised transactions or persistent failures preventing paid features to us or the payment provider promptly.",
+            "Plus 初回購入後14日以内に審査を依頼できます。更新、利用済み、期限後は事情、決済事業者の方針、法定権利に従い、未使用日数の自動日割返金はありません。二重請求、不正取引、継続障害で有料機能を使えない場合は速やかにご相談ください。",
+            "Plus 첫 구매 후 14일 이내 검토를 요청할 수 있습니다. 갱신, 사용한 구독 및 기간 경과는 구체적 상황, 결제 제공업체 정책과 법정 권리에 따라 처리하며 미사용 일수는 자동 일할 환불되지 않습니다. 중복 청구, 무단 거래 또는 지속 장애로 유료 기능을 이용할 수 없으면 즉시 문의하세요.",
           ),
           l(
-            "如只想停止下一次扣费，可在账号订阅管理或 Paddle 收据邮件内取消续费，也可通过 paddle.net 联系 Paddle。取消续费后权益保留至当前已付费周期结束。取消不自动提交退款，卸载浏览器或不再使用服务也不会自动取消订阅。",
-            "To stop the next charge, cancel renewal in account subscription management, through your Paddle receipt or by contacting Paddle at paddle.net. Benefits continue until the paid period ends. Cancellation does not submit a refund request, and removing a browser or ceasing use does not cancel a subscription.",
-            "次回請求の停止はアカウント管理、Paddle の領収メール、または paddle.net で更新停止してください。支払済み期間の終了まで特典が続きます。解約は返金申請ではなく、ブラウザ削除や利用停止だけでは解約されません。",
-            "다음 결제를 막으려면 계정 구독 관리, Paddle 영수증 또는 paddle.net에서 갱신을 취소하세요. 결제 기간 끝까지 혜택이 유지됩니다. 취소로 환불이 자동 신청되지는 않으며 브라우저 삭제나 미사용만으로 구독이 취소되지 않습니다.",
+            "如只想停止下一次扣费，可在账号订阅管理或支付服务商收据邮件内取消续费，也可通过付款收据中的支持链接联系支付服务商。取消续费后权益保留至当前已付费周期结束。取消不自动提交退款，卸载浏览器或不再使用服务也不会自动取消订阅。",
+            "To stop the next charge, cancel renewal in account subscription management, through your payment receipt or by contacting the payment provider at the support link in your payment receipt. Benefits continue until the paid period ends. Cancellation does not submit a refund request, and removing a browser or ceasing use does not cancel a subscription.",
+            "次回請求の停止はアカウント管理、決済事業者の領収メール、または 領収書のサポートリンク で更新停止してください。支払済み期間の終了まで特典が続きます。解約は返金申請ではなく、ブラウザ削除や利用停止だけでは解約されません。",
+            "다음 결제를 막으려면 계정 구독 관리, 결제 제공업체 영수증 또는 결제 영수증의 지원 링크에서 갱신을 취소하세요. 결제 기간 끝까지 혜택이 유지됩니다. 취소로 환불이 자동 신청되지는 않으며 브라우저 삭제나 미사용만으로 구독이 취소되지 않습니다.",
           ),
         ],
       },
@@ -584,10 +602,10 @@ export const policies: Record<PolicyKey, Policy> = {
         ),
         paragraphs: [
           l(
-            "你所在地区可能提供无需说明理由的撤销期、数字服务退款权或其他救济，具体适用范围、期限及有效的数字内容即时交付例外，以适用法律及 Paddle 当次交易政策为准。使用过服务不代表一律失去法定权利。存在重大技术问题、未交付或商品与描述不符时，请联系我们处理；无法解决时也可以向 Paddle 申请进一步审核。",
-            "Your location may provide a no-reason withdrawal period, digital-service refund rights or other remedies. Scope, deadlines and any valid immediate-delivery exceptions depend on applicable law and Paddle's policy for the transaction. Using the service does not automatically remove statutory rights. Contact us about material faults, non-delivery or services not as described; unresolved cases can also be escalated to Paddle.",
-            "地域により理由不要の撤回期間、デジタルサービス返金権などが認められます。対象、期限、有効な即時提供の例外は適用法と当該取引の Paddle 方針によります。利用済みでも一律に権利を失いません。重大障害、未提供、説明相違はご相談いただき、解決しなければ Paddle へ審査を求められます。",
-            "거주지에 따라 무이유 철회 기간, 디지털 서비스 환불권 또는 기타 구제가 제공될 수 있습니다. 범위, 기한, 유효한 즉시 제공 예외는 법률과 해당 거래의 Paddle 정책을 따릅니다. 서비스 사용만으로 법정 권리를 모두 잃지는 않습니다. 중대한 결함, 미제공, 설명과 다른 서비스는 문의하고 해결되지 않으면 Paddle에 검토를 요청하세요.",
+            "你所在地区可能提供无需说明理由的撤销期、数字服务退款权或其他救济，具体适用范围、期限及有效的数字内容即时交付例外，以适用法律及支付服务商当次交易政策为准。使用过服务不代表一律失去法定权利。存在重大技术问题、未交付或商品与描述不符时，请联系我们处理；无法解决时也可以向支付服务商申请进一步审核。",
+            "Your location may provide a no-reason withdrawal period, digital-service refund rights or other remedies. Scope, deadlines and any valid immediate-delivery exceptions depend on applicable law and the payment provider's policy for the transaction. Using the service does not automatically remove statutory rights. Contact us about material faults, non-delivery or services not as described; unresolved cases can also be escalated to the payment provider.",
+            "地域により理由不要の撤回期間、デジタルサービス返金権などが認められます。対象、期限、有効な即時提供の例外は適用法と当該取引の決済事業者の方針によります。利用済みでも一律に権利を失いません。重大障害、未提供、説明相違はご相談いただき、解決しなければ決済事業者へ審査を求められます。",
+            "거주지에 따라 무이유 철회 기간, 디지털 서비스 환불권 또는 기타 구제가 제공될 수 있습니다. 범위, 기한, 유효한 즉시 제공 예외는 법률과 해당 거래의 결제 제공업체 정책을 따릅니다. 서비스 사용만으로 법정 권리를 모두 잃지는 않습니다. 중대한 결함, 미제공, 설명과 다른 서비스는 문의하고 해결되지 않으면 결제 제공업체에 검토를 요청하세요.",
           ),
         ],
       },
@@ -601,20 +619,27 @@ export const policies: Record<PolicyKey, Policy> = {
         ),
         paragraphs: [
           l(
-            "向本页下方联系邮箱发送邮件，说明购买时使用的邮箱、Paddle 订单或交易编号、购买时间、商品和问题描述；如有技术问题，可附错误截图及房间标识。无需提供密码、验证码或完整银行卡信息。我们会核对购买记录及必要的使用情况，协助通过 Paddle 处理。",
-            "Email the contact address below with your purchase email, Paddle order or transaction ID, purchase date, product and reason. For technical issues, include an error screenshot and room ID if available. Do not send passwords, verification codes or full card details. We check the purchase and necessary usage records and help process the request through Paddle.",
-            "下記メールに購入メールアドレス、Paddle 注文・取引ID、購入日、商品、理由をお送りください。障害の場合はエラー画像や部屋IDも添付できます。パスワード、認証コード、カード番号全桁は不要です。必要な購入・利用状況を確認し Paddle 経由の処理を支援します。",
-            "아래 이메일로 구매 이메일, Paddle 주문·거래 ID, 구매일, 상품과 사유를 보내주세요. 기술 문제는 가능하면 오류 화면과 방 ID도 첨부하세요. 비밀번호, 인증 코드, 전체 카드 정보는 보내지 마세요. 필요한 구매·사용 기록을 확인하고 Paddle 처리를 돕습니다.",
+            "向本页下方联系邮箱发送邮件，说明购买时使用的邮箱、支付服务商订单或交易编号、购买时间、商品和问题描述；如有技术问题，可附错误截图及房间标识。无需提供密码、验证码或完整银行卡信息。我们会核对购买记录及必要的使用情况，协助通过支付服务商处理。",
+            "Email the contact address below with your purchase email, the payment provider’s order or transaction ID, purchase date, product and reason. For technical issues, include an error screenshot and room ID if available. Do not send passwords, verification codes or full card details. We check the purchase and necessary usage records and help process the request through the payment provider.",
+            "下記メールに購入メールアドレス、決済事業者の注文・取引ID、購入日、商品、理由をお送りください。障害の場合はエラー画像や部屋IDも添付できます。パスワード、認証コード、カード番号全桁は不要です。必要な購入・利用状況を確認し決済事業者経由の処理を支援します。",
+            "아래 이메일로 구매 이메일, 결제 제공업체 주문·거래 ID, 구매일, 상품과 사유를 보내주세요. 기술 문제는 가능하면 오류 화면과 방 ID도 첨부하세요. 비밀번호, 인증 코드, 전체 카드 정보는 보내지 마세요. 필요한 구매·사용 기록을 확인하고 결제 제공업체 처리를 돕습니다.",
           ),
           l(
-            "你也可以直接访问 paddle.net，或使用 Paddle 收据邮件中的支持链接申请退款。我们不会要求你通过转账支付「退款手续费」。",
-            "You can also request a refund at paddle.net or through the support link in your Paddle receipt. We will not ask you to transfer a separate 'refund processing fee'.",
-            "paddle.net または Paddle 領収メールのサポートリンクからも申請できます。別途送金による「返金手数料」を要求することはありません。",
-            "paddle.net 또는 Paddle 영수증의 지원 링크로 직접 신청할 수도 있습니다. 별도 송금으로 '환불 처리 수수료'를 요구하지 않습니다.",
+            "你也可以通过付款收据中的支持链接联系支付服务商申请退款。我们不会要求你通过转账支付「退款手续费」。",
+            "You can also contact the payment provider through the support link in your receipt to request a refund. We will not ask you to transfer a separate 'refund processing fee'.",
+            "領収書のサポートリンクから決済事業者に返金を申請することもできます。別途送金による「返金手数料」を要求することはありません。",
+            "결제 영수증의 지원 링크로 결제 제공업체에 환불을 신청할 수도 있습니다. 별도 송금으로 '환불 처리 수수료'를 요구하지 않습니다.",
           ),
         ],
         links: [
-          { label: "Paddle — Request a refund", href: "https://paddle.net/" },
+          {
+            label: "Creem — Support for Creem orders",
+            href: "https://www.creem.io/contact",
+          },
+          {
+            label: "Paddle — Support for Paddle orders",
+            href: "https://paddle.net/",
+          },
         ],
       },
       {
@@ -627,10 +652,10 @@ export const policies: Record<PolicyKey, Policy> = {
         ),
         paragraphs: [
           l(
-            "申请不代表已经批准。Paddle 会依据交易、适用政策和法定权利审核，可能批准全部或部分退款；获批后通常通过原支付方式退回，具体到账时间受支付方式和金融机构影响，以 Paddle 的处理通知为准。法定退款期限优先适用。",
-            "A request is not approval. Paddle reviews transactions under applicable policies and statutory rights and may approve a full or partial refund. Approved refunds normally return to the original payment method; arrival depends on the payment method and financial institution, as confirmed by Paddle. Statutory refund deadlines take precedence.",
-            "申請は承認を意味しません。Paddle が方針と権利に基づき全額・一部返金を審査します。承認後は通常元の支払方法へ返金し、入金は決済方法や金融機関により異なるため Paddle の通知をご確認ください。法定期限を優先します。",
-            "신청이 승인을 의미하지는 않습니다. Paddle이 정책과 법정 권리에 따라 전액·일부 환불을 검토합니다. 승인 후 보통 원결제 수단으로 반환되며 입금은 결제 수단·금융기관에 따라 달라 Paddle 안내를 확인하세요. 법정 환불 기한이 우선합니다.",
+            "申请不代表已经批准。支付服务商会依据交易、适用政策和法定权利审核，可能批准全部或部分退款；获批后通常通过原支付方式退回，具体到账时间受支付方式和金融机构影响，以支付服务商的处理通知为准。法定退款期限优先适用。",
+            "A request is not approval. The payment provider reviews transactions under applicable policies and statutory rights and may approve a full or partial refund. Approved refunds normally return to the original payment method; arrival depends on the payment method and financial institution, as confirmed by the payment provider. Statutory refund deadlines take precedence.",
+            "申請は承認を意味しません。決済事業者が方針と権利に基づき全額・一部返金を審査します。承認後は通常元の支払方法へ返金し、入金は決済方法や金融機関により異なるため決済事業者の通知をご確認ください。法定期限を優先します。",
+            "신청이 승인을 의미하지는 않습니다. 결제 제공업체가 정책과 법정 권리에 따라 전액·일부 환불을 검토합니다. 승인 후 보통 원결제 수단으로 반환되며 입금은 결제 수단·금융기관에 따라 달라 결제 제공업체 안내를 확인하세요. 법정 환불 기한이 우선합니다.",
           ),
           l(
             "退款后，对应购买产生的未使用额度或会员权益会按退款范围调整；无争议的其他购买、历史记录及按游戏规则可访问的结果不因此被付费锁定。涉嫌欺诈或重复退款滥用的情况会交由支付平台核查，但不限制合法的退款或支付争议权利。",

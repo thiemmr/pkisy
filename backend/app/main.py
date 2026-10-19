@@ -46,6 +46,7 @@ from .auth import Identity
 from .blog import BlogService
 from .catalog import game_modes
 from .config import AISettings, RequestSecuritySettings
+from .creem_billing import CreemBilling
 from .database import SessionLocal, engine
 from .feedback import FeedbackService
 from .games import game_snapshot, save_game
@@ -223,7 +224,14 @@ def create_app(
     feedback = feedback or FeedbackService(factory, identity)
     app.state.feedback = feedback
     app.include_router(feedback.router())
-    payments = payments or PaddleBilling(factory, identity)
+    provider = os.getenv("BILLING_PROVIDER", "paddle").strip().lower()
+    if provider not in {"paddle", "creem"}:
+        raise ValueError("BILLING_PROVIDER must be paddle or creem")
+    payments = payments or (
+        CreemBilling(factory, identity)
+        if provider == "creem"
+        else PaddleBilling(factory, identity)
+    )
     app.state.payments = payments
     app.include_router(payments.router())
 

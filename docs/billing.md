@@ -1,4 +1,79 @@
-# 局数与 Paddle Billing
+# 局数与支付
+
+## Creem 接入（2026-10-18）
+
+新购买可用 `BILLING_PROVIDER=creem` 切换到 Creem；不设置时保持原 Paddle 行为。不会迁移支付平台上的订阅，也不会重置用户、管理员、免费额度或已购额度。下文 Paddle 章节仅用于原支付渠道。
+
+### 服务器配置
+
+编辑已有的 `/root/pkisy/.env.production`，保留数据库、登录、AI、邮件和管理员配置。填写：
+
+```dotenv
+BILLING_PROVIDER=creem
+PUBLIC_SITE_URL=https://www.piksy.party
+CREEM_ENV=production
+CREEM_API_KEY=
+CREEM_WEBHOOK_SECRET=
+CREEM_GAME_PACK_PRODUCT_ID=
+CREEM_PLUS_MONTHLY_PRODUCT_ID=
+```
+
+API Key、Webhook Secret、两个 Product ID 从 **同一个 Creem Live 商店**复制；产品 ID 为 `prod_...`，不沿用 Paddle 的 `pri_...`。API Key 仅在后端使用，无需客户端 Token。`PUBLIC_SITE_URL` 是浏览器返回本站的固定来源，不能填写 checkout URL，也不从请求 Host 推断。
+
+`CREEM_ENV=production`（也接受 `live`）连接 `https://api.creem.io/v1`；`test`（也接受 `sandbox`）连接 `https://test-api.creem.io/v1`。测试用 `creem_test_...` Key；正式环境拒绝测试 Key。测试环境允许 localhost 的 HTTP 返回地址，正式环境要求 HTTPS。凭证缺失或配置格式不合法只关闭 Creem 购买，应用仍可启动，日志记录配置提示但不输出密钥。价格查询和下单 API 错误也不会中断游戏或登录。
+
+创建两个 active、无试用期、无用量计费的产品：
+
+| 配置 | 产品 | 价格 | 周期 |
+| --- | --- | --- | --- |
+| `CREEM_GAME_PACK_PRODUCT_ID` | Game Pack，10 次创建额度 | USD 4.99 | onetime |
+| `CREEM_PLUS_MONTHLY_PRODUCT_ID` | Piksy Plus | USD 9.99 | recurring / every-month |
+
+服务端在显示价格和创建 checkout 前校验商品、环境、金额、币种及周期，前端显示美元基础价，最终税费和金额由 Creem 收银台显示。价格查询最多缓存 60 秒，下单时重新检查商品。
+
+生产 Compose 已通过 `env_file` 读取项目目录 `.env.production`，无需再添加 Creem 字段到 `environment`；也不要添加空值覆盖。若服务器曾手动改过 `env_file`，确保它指向 `/root/pkisy/.env.production`。本地 Compose 与 tunnel 配置也已添加 Creem 字段。
+
+### 回调与交付
+
+在 Creem 的 Developers / Webhooks 中创建 HTTPS 目标：
+
+```text
+https://www.piksy.party/api/billing/creem/webhook
+```
+
+订阅 `checkout.completed`、`subscription.paid`、`subscription.active`、`subscription.update`、`subscription.scheduled_cancel`、`subscription.canceled`、`subscription.expired`、`subscription.paused`、`subscription.past_due`、`subscription.unpaid`、`subscription.trialing`（以后台提供的事件为准）。保存该目标的签名 Secret。不要在 Cloudflare 给这个路径加浏览器验证码；每次通知由后端对原始正文验证 `creem-signature` 的 HMAC-SHA256。
+
+后端生成固定商品、数量为 1 的 checkout，写入账号与本地订单关联，然后把 Creem 返回的 HTTPS 收银台地址交给浏览器。付款后返回 `/me?purchase=本地订单ID`；该页面只查询已登录账号自己的订单。地址里的 checkout_id、signature 和其他参数不授予权益。
+
+游戏包只在签名正确、环境/商品/数量/账号/checkout 匹配且订单已 paid 的 `checkout.completed` 后增加 10 次。Plus 的已付费截止日期只由 `subscription.paid` 更新；`subscription.active` 和结账返回都不能凭空延长权益。事件去重与发放处于同一事务；不同事件 ID 重复报告同一 checkout 也不会重复增加额度。周期末取消保持已付费权益，真正 canceled/expired/paused 后停用，past_due 不延长未支付周期。乱序通知不会覆盖较新的订阅状态。
+
+超时后未知结果的 checkout 保留 CREATING，避免再次发起收费；之后可用签名通知恢复关联。若无通知，须在 Creem 后台核对并重放真实事件，不要直接清除记录重买。已有可用 checkout 会复用，只有平台明确返回 expired 后才会替换。订阅通知先到但尚无订单关联时返回 409，等待平台重试。
+
+### 数据与现有订单
+
+启动自动执行增量迁移 `018_creem_billing`：只为订单添加 provider、checkout_url，为订阅添加 provider、customer_id。既有订单和订阅标为 paddle，原有数据不删除；独立 PostgreSQL 脚本位于 `backend/migrations/018_creem_billing.sql`。Creem 订单的 transaction_id 字段保存 checkout ID。
+
+当前每个实例启用一个购买渠道。切换到 Creem 后不会接收 Paddle 回调；已有真实 Paddle 订阅需要继续由原服务处理回调与取消，或先与客户安排迁移，不能直接切换后放任旧订阅自动扣费。应用保留原权益记录，并拒绝向错误的平台发送取消请求；原订阅可通过原收据管理。
+
+退款和争议仍由商家在相应支付后台处理；本次没有实现 refund.created/dispute.created 的自动权益回收。退款后需要人工核对并调整相关权益，不能把这两个事件的 200 响应当作已经执行退款扣减。
+
+### 发布与验证
+
+先将本地修改提交并推送 GitHub，再由你在服务器备份现有数据库、同步代码。更新命令不负责创建云端商品或填写凭证：
+
+```bash
+cd /root/pkisy
+git pull --ff-only
+docker compose -p piksy --env-file /root/pkisy/.env.production -f compose.production.yaml config --quiet
+docker compose -p piksy --env-file /root/pkisy/.env.production -f compose.production.yaml build --pull app
+docker compose -p piksy --env-file /root/pkisy/.env.production -f compose.production.yaml up -d --no-deps --no-build --force-recreate app
+docker compose -p piksy --env-file /root/pkisy/.env.production -f compose.production.yaml logs --since=5m --tail=80 app
+curl -fsS https://www.piksy.party/api/billing/config
+```
+
+任何一步失败就停止。重建 app 会短暂中断，保持原项目名与数据库卷。配置应返回 `provider: creem`、正确环境和 `checkout_enabled: true`；这仅表示字段就绪。还需验证 Creem 商店上线状态、真实商品、收银台、通知交付和到账。用测试商店验收两种产品、重放通知和取消续费；自动化测试使用模拟 API/签名数据，不能代替真实商店验收。
+
+官方依据：[创建收银台](https://docs.creem.io/api-reference/endpoint/create-checkout)、[商品查询](https://docs.creem.io/api-reference/endpoint/get-product)、[通知签名和事件](https://docs.creem.io/code/webhooks)、[周期末取消](https://docs.creem.io/api-reference/endpoint/cancel-subscription)、[测试环境](https://docs.creem.io/getting-started/test-mode)。
 
 ## 已实现的规则
 
@@ -46,7 +121,7 @@
 
 ## 正式站点开启 Live
 
-在服务器 `/home/.env.production` 中保留已有数据库、登录、邮件和管理员配置，仅填写或更新以下支付字段。生产 Compose 从该文件读取支付配置，不再用空值覆盖。
+在服务器 `/root/pkisy/.env.production` 中保留已有数据库、登录、邮件和管理员配置，仅填写或更新以下支付字段。生产 Compose 从该文件读取支付配置，不再用空值覆盖。
 
 ```dotenv
 PADDLE_ENV=production

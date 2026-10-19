@@ -6,7 +6,7 @@ from sqlalchemy.schema import CreateTable
 from .database import Base
 from .models import Answer, BlogPost, Room, User
 
-REVISION = "017_blog_management"
+REVISION = "018_creem_billing"
 ADDITIONS = {
     "language": "VARCHAR(8) NOT NULL DEFAULT 'zh-CN'",
     "config": "JSON NOT NULL DEFAULT '{}'",
@@ -86,6 +86,14 @@ def _migrate(connection, engine):
                 "ALTER TABLE users ALTER COLUMN google_subject DROP NOT NULL"
             )
     for table, additions in {
+        "billing_purchases": {
+            "provider": "VARCHAR(16) NOT NULL DEFAULT 'paddle'",
+            "checkout_url": "VARCHAR(2048)",
+        },
+        "billing_subscriptions": {
+            "provider": "VARCHAR(16) NOT NULL DEFAULT 'paddle'",
+            "customer_id": "VARCHAR(64)",
+        },
         "games": {
             "creator_user_id": "VARCHAR(36) REFERENCES users(id)",
             "creator_guest_id": "VARCHAR(36) REFERENCES guest_identities(id)",

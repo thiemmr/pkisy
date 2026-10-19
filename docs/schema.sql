@@ -81,6 +81,8 @@ CREATE INDEX ix_auth_sessions_user_id ON auth_sessions (user_id);
 CREATE TABLE billing_subscriptions (
 	id VARCHAR(64) NOT NULL, 
 	user_id VARCHAR(36) NOT NULL, 
+	provider VARCHAR(16) DEFAULT 'paddle' NOT NULL,
+	customer_id VARCHAR(64),
 	status VARCHAR(24) NOT NULL, 
 	period_end INTEGER NOT NULL, 
 	cancel_at_period_end BOOLEAN NOT NULL, 
@@ -206,6 +208,8 @@ CREATE TABLE billing_purchases (
 	id VARCHAR(64) NOT NULL, 
 	user_id VARCHAR(36) NOT NULL, 
 	kind VARCHAR(16) NOT NULL, 
+	provider VARCHAR(16) DEFAULT 'paddle' NOT NULL,
+	checkout_url VARCHAR(2048),
 	price_id VARCHAR(64) NOT NULL, 
 	transaction_id VARCHAR(64), 
 	subscription_id VARCHAR(64), 

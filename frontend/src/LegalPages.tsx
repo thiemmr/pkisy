@@ -69,6 +69,7 @@ export function LegalPage({ policy }: { policy: PolicyKey }) {
         </p>
       )}
       <p className="legal-summary">{text(document.summary)}</p>
+      <p>{text(legalUi.paymentProvider)}</p>
       <div className="legal-reading-layout">
         <nav className="legal-contents" aria-label={text(legalUi.contents)}>
           <h2>{text(legalUi.contents)}</h2>
