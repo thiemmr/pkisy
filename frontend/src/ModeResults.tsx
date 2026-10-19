@@ -10,13 +10,11 @@ function AIPlayer({
   analysis: AIAnalysis | null;
   pid: string;
 }) {
-  const t = useT();
   const role = analysis?.participant_results.find(
     (p) => p.participant_id === pid,
   );
   return role ? (
     <div className="ai-role">
-      <span className="eyebrow">{t("本局娱乐角色")}</span>
       <h2>{role.role_name}</h2>
       <strong>{role.role_tagline}</strong>
       <p>{role.summary}</p>
@@ -64,9 +62,6 @@ function Findings({ analysis }: { analysis: AIAnalysis | null }) {
           </article>
         ))}
       </div>
-      <p className="under-note">
-        {t("娱乐解说来自本局选择，朋友的故事远不止这一面。")}
-      </p>
     </section>
   ) : null;
 }
@@ -242,7 +237,6 @@ export function RoleTestResult({ result }: { result: RoleTestResultData }) {
       />
       <div className="section-heading result-section-heading">
         <h2>{t("你们的主题角色")}</h2>
-        <span>{t("特征由本局选择计算，角色由 AI 解说")}</span>
       </div>
       <div className={`result-cards count-${result.participants.length}`}>
         {result.participants.map((p, i) => (

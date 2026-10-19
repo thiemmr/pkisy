@@ -80,7 +80,6 @@ export function MostLikelyResult({ result }: { result: MostLikelyResultData }) {
               </div>
               {role && (
                 <div className="ai-role">
-                  <span className="eyebrow">{t("本局娱乐角色")}</span>
                   <h2>{role.role_name}</h2>
                   <strong>{role.role_tagline}</strong>
                   <p>{role.summary}</p>

@@ -3,7 +3,7 @@ import { Settings, Sun, Moon, MessageSquare } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { LanguageSelect, useT } from "./i18n";
 import { useTheme } from "./theme";
-import { FeedbackDialog, useFeedbackText } from "./Feedback";
+import { FeedbackDialog, openFeedback, useFeedbackText } from "./Feedback";
 
 export function SettingsMenu() {
   const t = useT();
@@ -14,6 +14,20 @@ export function SettingsMenu() {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const feedbackTrigger = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const showFeedback = (event: Event) => {
+      feedbackTrigger.current = (
+        event as CustomEvent<HTMLElement | null>
+      ).detail;
+      setOpen(false);
+      setFeedbackOpen(true);
+    };
+    window.addEventListener("piksy:open-feedback", showFeedback);
+    return () =>
+      window.removeEventListener("piksy:open-feedback", showFeedback);
+  }, []);
 
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
@@ -90,8 +104,7 @@ export function SettingsMenu() {
             type="button"
             className="settings-feedback"
             onClick={() => {
-              setOpen(false);
-              setFeedbackOpen(true);
+              openFeedback(trigger.current);
             }}
           >
             <MessageSquare size={16} aria-hidden="true" />
@@ -103,7 +116,11 @@ export function SettingsMenu() {
         open={feedbackOpen}
         onClose={() => {
           setFeedbackOpen(false);
-          requestAnimationFrame(() => trigger.current?.focus());
+          requestAnimationFrame(() => {
+            const target = feedbackTrigger.current;
+            if (target?.isConnected) target.focus();
+            else trigger.current?.focus();
+          });
         }}
       />
     </>

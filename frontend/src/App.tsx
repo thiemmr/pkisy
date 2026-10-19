@@ -43,6 +43,7 @@ import { DesignerHome, GeneratingPage, PreviewPage } from "./DesignerPages";
 import { AnalysisStatus, ResultTools, resultEvent } from "./ResultEnhancements";
 import { questionProgress, useLanguage, useT } from "./i18n";
 import { SettingsMenu } from "./SettingsMenu";
+import { ResultFeedbackLink, openFeedback, useFeedbackText } from "./Feedback";
 import { AnswerPrivacyNotice } from "./AnswerPrivacyNotice";
 import { LandingPage } from "./LandingPage";
 import { PricePage } from "./PricePage";
@@ -106,20 +107,31 @@ function Layout({
   const location = useLocation();
   const blogText = useBlogText();
   const platformText = usePlatformText();
+  const feedbackText = useFeedbackText();
   return (
     <>
-      <header className={`header${platform ? " platform-header" : ""}${location.pathname === "/" ? " home-header" : ""}`}>
+      <header
+        className={`header${platform ? " platform-header" : ""}${location.pathname === "/" ? " home-header" : ""}`}
+      >
         <Logo />
         <div className="header-actions">
           {location.pathname === "/" && (
-            <>
+            <div className="header-nav-links">
+              <button
+                type="button"
+                className="header-feedback"
+                aria-haspopup="dialog"
+                onClick={(event) => openFeedback(event.currentTarget)}
+              >
+                {feedbackText("意见反馈")}
+              </button>
               <Link className="header-blog" to="/blog">
                 {blogText(blogUi.label)}
               </Link>
               <Link className="header-pricing" to="/price">
                 {platformText("Pricing")}
               </Link>
-            </>
+            </div>
           )}
           <AccountEntry
             returnTo={
@@ -1014,6 +1026,7 @@ function ResultsPage({ publicView = false }: { publicView?: boolean }) {
             {t("再约一局")} <ArrowRight size={18} />
           </Link>
         </div>
+        <ResultFeedbackLink />
       </div>
     </Layout>
   );

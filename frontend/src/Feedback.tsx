@@ -56,6 +56,29 @@ export function useFeedbackText() {
       : texts[source]?.[{ en: 0, ja: 1, ko: 2 }[language]] || source;
 }
 
+export function openFeedback(trigger: HTMLElement | null) {
+  window.dispatchEvent(
+    new CustomEvent("piksy:open-feedback", { detail: trigger }),
+  );
+}
+
+export function ResultFeedbackLink() {
+  const t = useFeedbackText();
+  return (
+    <div className="result-feedback">
+      <button
+        type="button"
+        className="result-feedback-link"
+        aria-haspopup="dialog"
+        onClick={(event) => openFeedback(event.currentTarget)}
+      >
+        <MessageSquare size={15} aria-hidden="true" />
+        {t("意见反馈")}
+      </button>
+    </div>
+  );
+}
+
 export function FeedbackDialog({
   open,
   onClose,

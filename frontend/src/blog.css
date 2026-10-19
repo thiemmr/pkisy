@@ -224,6 +224,18 @@
 .blog-missing h1 {
   margin: 0;
 }
+.header-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.header-feedback {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+}
+.header-feedback,
 .header-blog,
 .header-pricing {
   display: inline-flex;
@@ -235,10 +247,16 @@
   text-decoration: none;
   white-space: nowrap;
 }
+.header-feedback:hover,
 .header-blog:hover,
 .header-pricing:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+.header-feedback:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 @media (max-width: 800px) {
   .header.platform-header.home-header,
@@ -259,10 +277,26 @@
   .header.home-header .header-actions {
     gap: 6px;
   }
+  .home-header .header-feedback,
   .home-header .header-blog,
   .home-header .header-pricing {
     padding-inline: 0;
     font-size: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .header.platform-header.home-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .header.home-header .header-actions {
+    display: contents;
+  }
+  .home-header .header-nav-links {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: center;
+    gap: 18px;
   }
 }
 footer {

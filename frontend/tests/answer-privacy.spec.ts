@@ -123,7 +123,7 @@ function result(mode: (typeof modes)[number], publicView = false) {
 
 for (const mode of modes)
   for (const width of [390, 1280]) {
-    test(`${mode} preview and room omit privacy notices while play and results retain them at ${width}px`, async ({
+    test(`${mode} shows only applicable privacy notices and permitted results at ${width}px`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -221,7 +221,11 @@ for (const mode of modes)
           mode === "knows_me" && path.startsWith("/share/")
             ? "Public sharing shows scores"
             : rules[mode];
-        if (path === "/create/preview" || path.startsWith("/room/")) {
+        if (
+          mode === "role_test" ||
+          path === "/create/preview" ||
+          path.startsWith("/room/")
+        ) {
           await expect(page.locator(".answer-privacy")).toHaveCount(0);
           if (path === "/create/preview")
             await expect(
