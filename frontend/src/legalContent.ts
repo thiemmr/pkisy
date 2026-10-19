@@ -379,18 +379,6 @@ export const policies: Record<PolicyKey, Policy> = {
             "生成時は説明、選択言語、必要なゲーム条件をモデルAPIに送信します。解説時は名前、内部ID、問題、票数・得点・理解度などプライバシールールで選別した集計を送ります。ログインパスワード、認証コード、決済情報、アカウントのメールは AI リクエストに含めません。",
             "게임 생성 시 서버는 설명, 선택 언어 및 필요한 게임 조건을 모델 API로 보냅니다. 해설 요청에는 참가자 닉네임, 내부 ID, 문제 및 모드별 개인정보 규칙으로 선별한 득표·점수·이해도 등의 집계 사실이 포함됩니다. 로그인 비밀번호, 인증 코드, 결제 정보나 계정 이메일은 AI 요청에 포함하지 않습니다.",
           ),
-          l(
-            "本版本配置使用 DeepSeek（api.deepseek.com），并可在主接口发生技术故障时自动切换至备用模型接口 maas.qianwenaiapi.com；因此同一任务的必要内容可能发送给两个接口。备用接口是独立配置的服务，不因模型名称而被视为模型原厂。我们不自行使用游戏内容训练通用模型；外部服务的数据保留与其他处理受其条款及实际服务约定约束，不能承诺其零留存或绝不用于训练。请勿在生成描述、昵称或回答中填写敏感信息。",
-            "This version uses DeepSeek (api.deepseek.com) and may switch to the backup endpoint maas.qianwenaiapi.com after a technical failure, so necessary content for a task may reach both endpoints. The backup is a separately configured service; a model name does not identify its operator. Piksy does not itself train general-purpose models on game content. External retention and other processing depend on provider terms and service arrangements; we cannot promise zero retention or no training by them. Avoid sensitive information in requests, nicknames and answers.",
-            "本版は DeepSeek（api.deepseek.com）を使用し、技術障害時は予備API maas.qianwenaiapi.com に切り替える場合があるため、同じタスクの必要情報が両方に送られることがあります。予備APIは別サービスで、モデル名は運営者を示しません。Piksy 自身は内容を汎用モデル学習に使いませんが、外部での保持等は提供者の規約・契約によるため、保存なし・学習利用なしとは保証できません。機微情報を入力しないでください。",
-            "본 버전은 DeepSeek(api.deepseek.com)를 사용하며 기술 장애 시 예비 API maas.qianwenaiapi.com로 전환할 수 있어 같은 작업의 필요한 내용이 두 API에 전달될 수 있습니다. 예비 API는 별도 서비스이며 모델 이름이 운영자를 뜻하지 않습니다. Piksy 자체는 게임 콘텐츠로 범용 모델을 학습하지 않습니다. 외부 보관과 처리는 제공자 약관 및 서비스 계약에 따르므로 무보관 또는 학습 미사용을 보장할 수 없습니다. 민감정보를 입력하지 마세요.",
-          ),
-        ],
-        links: [
-          {
-            label: "DeepSeek Privacy Policy",
-            href: "https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html",
-          },
         ],
       },
       {

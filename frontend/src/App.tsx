@@ -49,6 +49,7 @@ import { PricePage } from "./PricePage";
 import { PageBack } from "./PageBack";
 import { BlogPage } from "./BlogPage";
 import { blogUi, useBlogText } from "./blogContent";
+import { usePlatformText } from "./platformContent";
 import { PricingFaqPage } from "./PricingFaq";
 import { LegalLinks, LegalPage } from "./LegalPages";
 import { AccountEntry, LoginModal, SaveResult, useAccount } from "./Account";
@@ -104,15 +105,21 @@ function Layout({
   const t = useT();
   const location = useLocation();
   const blogText = useBlogText();
+  const platformText = usePlatformText();
   return (
     <>
-      <header className={`header${platform ? " platform-header" : ""}`}>
+      <header className={`header${platform ? " platform-header" : ""}${location.pathname === "/" ? " home-header" : ""}`}>
         <Logo />
         <div className="header-actions">
           {location.pathname === "/" && (
-            <Link className="header-blog" to="/blog">
-              {blogText(blogUi.label)}
-            </Link>
+            <>
+              <Link className="header-blog" to="/blog">
+                {blogText(blogUi.label)}
+              </Link>
+              <Link className="header-pricing" to="/price">
+                {platformText("Pricing")}
+              </Link>
+            </>
           )}
           <AccountEntry
             returnTo={

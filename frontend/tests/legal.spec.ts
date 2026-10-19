@@ -84,7 +84,9 @@ test("homepage footer opens public policies and desktop table of contents works"
   await expect(page).toHaveURL(/\/privacy$/);
   await page.locator('.legal-contents a[href="#ai"]').click();
   await expect(page.locator("#ai h2")).toBeInViewport();
-  await expect(page.locator("#ai")).toContainText("maas.qianwenaiapi.com");
+  await expect(page.locator("#ai")).toContainText("生成游戏时");
+  await expect(page.locator("#ai")).not.toContainText("maas.qianwenaiapi.com");
+  await expect(page.getByRole("link", { name: "DeepSeek Privacy Policy" })).toHaveCount(0);
   await expect(page.locator(".legal-pending")).toHaveCount(0);
   await expect(page.locator(".legal-meta")).toContainText("Piksy · 中国北京");
   await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 1280);
