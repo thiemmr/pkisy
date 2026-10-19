@@ -23,6 +23,8 @@ const translations: Record<
   Record<string, string>
 > = {
   en: {
+    "游戏生成暂时不可用，可以稍后重试或先玩经典题库":
+      "Game creation is temporarily unavailable. Try again later or play classic questions.",
     返回上一页: "Back to previous page",
     剩余重试次数: "Retries remaining",
     返回游戏概要: "Back to game overview",
@@ -161,6 +163,8 @@ const translations: Record<
       "Who is most likely to quit their job and go traveling?",
   },
   ja: {
+    "游戏生成暂时不可用，可以稍后重试或先玩经典题库":
+      "ゲームの作成は一時的に利用できません。後でもう一度試すか、定番の質問で遊んでください。",
     返回上一页: "前のページに戻る",
     剩余重试次数: "再試行の残り回数",
     返回游戏概要: "ゲーム概要に戻る",
@@ -290,6 +294,8 @@ const translations: Record<
     保存分享卡: "共有カードを保存",
   },
   ko: {
+    "游戏生成暂时不可用，可以稍后重试或先玩经典题库":
+      "지금은 게임을 만들 수 없어요. 나중에 다시 시도하거나 기본 질문으로 플레이해 보세요.",
     返回上一页: "이전 페이지로 돌아가기",
     剩余重试次数: "남은 재시도 횟수",
     返回游戏概要: "게임 개요로 돌아가기",

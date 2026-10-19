@@ -137,7 +137,7 @@ class GameDesigner:
             )
             if not self.provider.configured:
                 raise DesignerError(
-                    "AI 生成暂时不可用，可以稍后重试或先玩经典题库",
+                    "游戏生成暂时不可用，可以稍后重试或先玩经典题库",
                     503,
                     "not_configured",
                 )

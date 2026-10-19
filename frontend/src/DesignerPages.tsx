@@ -256,7 +256,11 @@ export function GeneratingPage() {
             open();
             return;
           }
-          setError(messageOf(e));
+          setError(
+            e instanceof ApiError && e.code === "not_configured"
+              ? "游戏生成暂时不可用，可以稍后重试或先玩经典题库"
+              : messageOf(e),
+          );
           if (e instanceof ApiError && e.code === "regeneration_limit")
             setRemaining(0);
           if (work.previous_draft_id && work.previous_draft_token) {
@@ -333,7 +337,7 @@ export function GeneratingPage() {
             </div>
           ))}
         </div>
-        <ErrorNote message={error} />
+        <ErrorNote message={t(error)} />
         {!busy && (
           <div className="generation-actions">
             <div className="regeneration-controls">

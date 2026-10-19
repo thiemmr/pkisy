@@ -42,16 +42,15 @@ for (const [language, label] of [
     page,
   }) => {
     await setup(page, language);
-    await page.goto("/blog");
-    await page.locator(".account-trigger").click();
-    await page.locator('.account-dropdown a[href="/price"]').click();
+    await page.goto("/");
+    await page.locator(".header-pricing").click();
     await page.locator('.price-help a[href="/faq"]').click();
     await page.reload();
     await expect(page.locator(".faq-page > .back-link")).toHaveText(label);
     await page.locator(".faq-page > .back-link").click();
     await expect(page).toHaveURL(/\/price$/);
     await page.locator(".price-page > .back-link").click();
-    await expect(page).toHaveURL(/\/blog$/);
+    await expect(page).toHaveURL(/\/$/);
   });
 }
 

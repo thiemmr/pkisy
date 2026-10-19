@@ -13,7 +13,6 @@ import {
   ArrowRight,
   LogOut,
   Bookmark,
-  Tag,
   ShieldCheck,
   Crown,
   UserRound,
@@ -22,7 +21,6 @@ import {
 import { api, messageOf } from "./api";
 import { Avatar } from "./Avatar";
 import { useLanguage, useT } from "./i18n";
-import { usePlatformText } from "./platformContent";
 import { useAdminText } from "./adminContent";
 
 interface User {
@@ -486,7 +484,6 @@ function loginPath(returnTo: string) {
 export function AccountEntry({ returnTo }: { returnTo?: string }) {
   const { user, refresh, isAdmin, billing } = useAccount(),
     t = useAT();
-  const pt = usePlatformText();
   const at = useAdminText();
   const location = useLocation(),
     navigate = useNavigate();
@@ -610,15 +607,6 @@ export function AccountEntry({ returnTo }: { returnTo?: string }) {
           <Link to="/me" role="menuitem" onClick={() => setOpen(false)}>
             <Bookmark size={16} aria-hidden="true" />
             {t("我的游戏")}
-          </Link>
-          <Link
-            to="/price"
-            role="menuitem"
-            aria-current={location.pathname === "/price" ? "page" : undefined}
-            onClick={() => setOpen(false)}
-          >
-            <Tag size={16} aria-hidden="true" />
-            {pt("Pricing")}
           </Link>
           {isAdmin && (
             <div

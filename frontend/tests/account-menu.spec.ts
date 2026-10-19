@@ -99,8 +99,6 @@ for (const width of [320, 390, 1280]) {
         .toBeGreaterThan(0);
     }
     await page.keyboard.press("ArrowDown");
-    await expect(page.getByRole("menuitem", { name: "Pricing" })).toBeFocused();
-    await page.keyboard.press("ArrowDown");
     await expect(
       page.getByRole("menuitem", { name: "Sign out" }),
     ).toBeFocused();
@@ -112,14 +110,15 @@ for (const width of [320, 390, 1280]) {
     await expect(page.getByRole("menu")).toBeHidden();
     await page.locator(".settings-button").click();
     await trigger.click();
-    await page.getByRole("menuitem", { name: "Pricing" }).click();
+    await expect(page.getByRole("menuitem", { name: "Pricing" })).toHaveCount(0);
+    await page.locator(".header-pricing").click();
     await expect(page).toHaveURL(/\/price$/);
     await expect(page.getByRole("menu")).toBeHidden();
     await expect(page.locator(".pricing-card")).toHaveCount(3);
     await trigger.click();
     await expect(
       page.getByRole("menuitem", { name: "Pricing" }),
-    ).toHaveAttribute("aria-current", "page");
+    ).toHaveCount(0);
     await page.getByRole("menuitem", { name: "My Games" }).click();
     await expect(page).toHaveURL(/\/me$/);
     await expect(page.getByRole("menu")).toBeHidden();
@@ -132,7 +131,7 @@ for (const width of [320, 390, 1280]) {
     await page.getByRole("menuitem", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect(
-      page.getByRole("link", { name: "Sign in", exact: true }),
+      page.locator(".header").getByRole("link", { name: "Sign in", exact: true }),
     ).toBeVisible();
     expect(logoutRequests).toBe(1);
   });
@@ -171,7 +170,7 @@ test("failed sign out keeps the account and allows retry without losing game inp
   fail = false;
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(
-    page.getByRole("link", { name: "Sign in", exact: true }),
+    page.locator(".header").getByRole("link", { name: "Sign in", exact: true }),
   ).toBeVisible();
   await expect(page).toHaveURL(/\/app$/);
   await expect(page.locator("#game-prompt")).toHaveValue("Keep my game idea");
