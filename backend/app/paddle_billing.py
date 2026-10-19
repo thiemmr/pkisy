@@ -48,7 +48,11 @@ class PaddleSettings:
         )
         for name, value, prefix in (
             ("PADDLE_API_KEY", settings.api_key, settings.api_key_prefix),
-            ("PADDLE_CLIENT_TOKEN", settings.client_token, settings.client_token_prefix),
+            (
+                "PADDLE_CLIENT_TOKEN",
+                settings.client_token,
+                settings.client_token_prefix,
+            ),
         ):
             if value and not value.startswith(prefix):
                 raise ValueError(f"{name} must be a {environment} credential.")
@@ -533,6 +537,9 @@ class PaddleBilling:
                     raise TypeError()
                 with service.transaction(self.factory) as db:
                     self.fulfill(db, event)
+                    from .financial_ledger import capture_paddle
+
+                    capture_paddle(db, event, self.settings)
             except (ValueError, KeyError, TypeError, AttributeError):
                 raise HTTPException(400, "Webhook 数据无效") from None
             return {"ok": True}

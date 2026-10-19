@@ -4,6 +4,7 @@ from uuid import uuid4
 from sqlalchemy import (
     JSON,
     Boolean,
+    BigInteger,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -233,6 +234,10 @@ class BillingPurchase(Base):
         ForeignKey("billing_subscriptions.id"), nullable=True, unique=True
     )
     status: Mapped[str] = mapped_column(String(16), default="CREATING")
+    completed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), index=True
+    )
+    completed_environment: Mapped[str | None] = mapped_column(String(16))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
@@ -280,6 +285,44 @@ class BillingEvent(Base):
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     event_type: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class BillingLedger(Base):
+    """Verified financial facts; no customer payloads or inferred list prices."""
+
+    __tablename__ = "billing_ledger"
+    __table_args__ = (
+        CheckConstraint("kind IN ('payment', 'refund')"),
+        CheckConstraint("environment IN ('production', 'test')"),
+        CheckConstraint("amount_minor IS NULL OR amount_minor >= 0"),
+        Index(
+            "ix_billing_ledger_environment_occurred_at", "environment", "occurred_at"
+        ),
+    )
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    provider: Mapped[str] = mapped_column(String(16))
+    environment: Mapped[str] = mapped_column(String(16))
+    kind: Mapped[str] = mapped_column(String(16))
+    reference: Mapped[str] = mapped_column(String(128))
+    payment_reference: Mapped[str | None] = mapped_column(String(128), index=True)
+    purchase_id: Mapped[str | None] = mapped_column(
+        ForeignKey("billing_purchases.id"), index=True
+    )
+    amount_minor: Mapped[int | None] = mapped_column(BigInteger)
+    currency: Mapped[str | None] = mapped_column(String(3))
+    occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class AnalyticsDaily(Base):
+    __tablename__ = "analytics_daily"
+    day: Mapped[str] = mapped_column(String(10), primary_key=True)
+    data: Mapped[dict] = mapped_column(JSON)
+
+
+class AnalyticsState(Base):
+    __tablename__ = "analytics_state"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
 class HiddenHistoryRecord(Base):

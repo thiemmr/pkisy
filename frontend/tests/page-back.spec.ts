@@ -109,8 +109,8 @@ test("admin returns to its actual source page without making grants", async ({
   });
   await page.goto("/price");
   await page.locator(".account-trigger").click();
-  await page.locator('.account-dropdown a[href="/admin"]').click();
-  await page.locator(".admin-page > .back-link").click();
+  await page.locator('.account-dropdown a[href="/admin/analytics"]').click();
+  await page.locator(".admin-main > .back-link").click();
   await expect(page).toHaveURL(/\/price$/);
   expect(writes).toBe(0);
 });

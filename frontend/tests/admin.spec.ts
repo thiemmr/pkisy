@@ -79,8 +79,12 @@ for (const width of [390, 1280]) {
     });
     await page.goto("/");
     await page.locator(".account-trigger").click();
-    await page.getByRole("menuitem", { name: "Grant benefits" }).click();
-    await expect(page).toHaveURL(/\/admin$/);
+    await page.getByRole("menuitem", { name: "Admin dashboard" }).click();
+    await page
+      .getByRole("navigation", { name: "Admin navigation" })
+      .getByRole("link", { name: "Grant benefits" })
+      .click();
+    await expect(page).toHaveURL(/\/admin\/grants$/);
     await page.getByLabel("Email or user ID").fill(target.email);
     await page.getByRole("button", { name: "Find account" }).click();
     await page.getByLabel("Reason", { exact: true }).fill("Thanks for testing");
@@ -147,7 +151,7 @@ test("normal accounts cannot use the administration page or see its menu entry",
   ).toBeVisible();
   await page.locator(".account-trigger").click();
   await expect(
-    page.getByRole("menuitem", { name: "Grant benefits" }),
+    page.getByRole("menuitem", { name: "Admin dashboard" }),
   ).toHaveCount(0);
   expect(calls).toBe(0);
 });

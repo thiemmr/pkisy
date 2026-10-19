@@ -122,7 +122,7 @@ def login(client, google, subject="google-a", return_to="/me"):
 
 @pytest.mark.parametrize(
     "path",
-    ["/app", "/", "/price", "/blog", "/blog/turn-an-idea-into-a-game", "/me/trash", "/admin/blog", "/terms", "/privacy", "/refund"],
+    ["/app", "/", "/price", "/blog", "/blog/turn-an-idea-into-a-game", "/me/trash", "/admin/blog", "/admin/analytics", "/admin/grants", "/terms", "/privacy", "/refund"],
 )
 def test_login_can_return_to_existing_product_from_landing(setup, path):
     client, _, google, _, _ = setup

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import {
   Link,
+  Navigate,
   Route,
   Routes,
   useLocation,
@@ -60,6 +61,8 @@ import {
 } from "./Billing";
 import { MePage } from "./MyGames";
 import { TrashPage } from "./TrashPage";
+import { AdminLayout } from "./AdminLayout";
+import { AdminAnalyticsPage } from "./AdminAnalyticsPage";
 import { AdminPage } from "./AdminPage";
 import { AdminBlogPage } from "./AdminBlogPage";
 import {
@@ -1032,8 +1035,12 @@ export default function App() {
               : new URLSearchParams(location.search).get("return_to") ===
                   "/price"
                 ? "/price"
-                : new URLSearchParams(location.search).get("return_to") ===
-                      "/admin" || blogReturn === "/admin/blog"
+                : [
+                      "/admin",
+                      "/admin/blog",
+                      "/admin/grants",
+                      "/admin/analytics",
+                    ].includes(blogReturn)
                   ? blogReturn
                   : new URLSearchParams(location.search).get("return_to") ===
                       "/faq"
@@ -1082,18 +1089,15 @@ export default function App() {
           path="/admin"
           element={
             <Layout>
-              <AdminPage />
+              <AdminLayout />
             </Layout>
           }
-        />
-        <Route
-          path="/admin/blog"
-          element={
-            <Layout>
-              <AdminBlogPage />
-            </Layout>
-          }
-        />
+        >
+          <Route index element={<Navigate to="/admin/analytics" replace />} />
+          <Route path="analytics" element={<AdminAnalyticsPage />} />
+          <Route path="grants" element={<AdminPage />} />
+          <Route path="blog" element={<AdminBlogPage />} />
+        </Route>
         <Route
           path="/price"
           element={
@@ -1114,7 +1118,11 @@ export default function App() {
           <Route
             key={policy}
             path={`/${policy}`}
-            element={<Layout platform><LegalPage policy={policy} /></Layout>}
+            element={
+              <Layout platform>
+                <LegalPage policy={policy} />
+              </Layout>
+            }
           />
         ))}
         <Route

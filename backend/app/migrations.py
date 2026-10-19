@@ -6,7 +6,7 @@ from sqlalchemy.schema import CreateTable
 from .database import Base
 from .models import Answer, BlogPost, Room, User
 
-REVISION = "018_creem_billing"
+REVISION = "019_admin_analytics"
 ADDITIONS = {
     "language": "VARCHAR(8) NOT NULL DEFAULT 'zh-CN'",
     "config": "JSON NOT NULL DEFAULT '{}'",
@@ -87,6 +87,10 @@ def _migrate(connection, engine):
             )
     for table, additions in {
         "billing_purchases": {
+            "completed_at": "TIMESTAMP WITH TIME ZONE"
+            if engine.dialect.name == "postgresql"
+            else "TIMESTAMP",
+            "completed_environment": "VARCHAR(16)",
             "provider": "VARCHAR(16) NOT NULL DEFAULT 'paddle'",
             "checkout_url": "VARCHAR(2048)",
         },
@@ -230,17 +234,37 @@ def _migrate(connection, engine):
     # Seed only when the table is first introduced; deleted posts stay deleted.
     seed_blog = "blog_posts" not in inspect(connection).get_table_names()
     Base.metadata.create_all(connection)
+    # Coverage starts at deployment; old orders have no reliable monetary history.
+    connection.execute(
+        text(
+            "INSERT INTO analytics_state (id, started_at) SELECT 'financial_capture', CURRENT_TIMESTAMP WHERE NOT EXISTS (SELECT 1 FROM analytics_state WHERE id = 'financial_capture')"
+        )
+    )
+    for table in ("users", "games"):
+        connection.exec_driver_sql(
+            f"CREATE INDEX IF NOT EXISTS ix_{table}_created_at ON {table} (created_at)"
+        )
+    connection.exec_driver_sql(
+        "CREATE INDEX IF NOT EXISTS ix_billing_purchases_completed_at ON billing_purchases (completed_at)"
+    )
     if seed_blog:
         import json
         from pathlib import Path
         from datetime import datetime, timezone, timedelta
 
-        posts = json.loads(Path(__file__).with_name("blog_seed.json").read_text(encoding="utf-8"))
+        posts = json.loads(
+            Path(__file__).with_name("blog_seed.json").read_text(encoding="utf-8")
+        )
         for index, post in enumerate(posts):
-            connection.execute(BlogPost.__table__.insert().values(
-                slug=post["slug"], content=post, author_user_id=None,
-                created_at=datetime(2026, 10, 1, tzinfo=timezone.utc) - timedelta(seconds=index),
-            ))
+            connection.execute(
+                BlogPost.__table__.insert().values(
+                    slug=post["slug"],
+                    content=post,
+                    author_user_id=None,
+                    created_at=datetime(2026, 10, 1, tzinfo=timezone.utc)
+                    - timedelta(seconds=index),
+                )
+            )
     if "password_hash" not in {
         column["name"] for column in inspect(connection).get_columns("email_identities")
     }:

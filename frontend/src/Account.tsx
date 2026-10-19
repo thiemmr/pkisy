@@ -14,8 +14,7 @@ import {
   LogOut,
   Bookmark,
   Tag,
-  Gift,
-  BookOpen,
+  ShieldCheck,
   Crown,
   UserRound,
   X,
@@ -622,20 +621,21 @@ export function AccountEntry({ returnTo }: { returnTo?: string }) {
             {pt("Pricing")}
           </Link>
           {isAdmin && (
-            <Link
-              to="/admin/blog"
-              role="menuitem"
-              onClick={() => setOpen(false)}
+            <div
+              className="account-admin-section"
+              role="group"
+              aria-label={at("管理员功能")}
             >
-              <BookOpen size={16} aria-hidden="true" />
-              {at("博客管理")}
-            </Link>
-          )}
-          {isAdmin && (
-            <Link to="/admin" role="menuitem" onClick={() => setOpen(false)}>
-              <Gift size={16} aria-hidden="true" />
-              {at("管理发放")}
-            </Link>
+              <span className="account-admin-label">{at("管理员功能")}</span>
+              <Link
+                to="/admin/analytics"
+                role="menuitem"
+                onClick={() => setOpen(false)}
+              >
+                <ShieldCheck size={16} aria-hidden="true" />
+                {at("管理员后台")}
+              </Link>
+            </div>
           )}
           <button
             type="button"

@@ -122,6 +122,17 @@
   font-size: 12px;
   overflow-wrap: anywhere;
 }
+.account-admin-section {
+  border-block: 1px solid var(--border);
+  margin: 6px 0;
+  padding: 8px 0;
+}
+.account-admin-label {
+  display: block;
+  padding: 2px 12px 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
 .account-page {
   padding-top: 40px;
   padding-bottom: 65px;

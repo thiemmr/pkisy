@@ -27,6 +27,7 @@ from starlette.concurrency import run_in_threadpool
 
 from . import billing, service
 from .admin import AdminService
+from .analytics import AnalyticsService
 from .ai.analyst import ResultAnalyst
 from .ai.designer import DesignerError, GameDesigner
 from .ai.drafts import DraftError, DraftStore
@@ -220,6 +221,7 @@ def create_app(
     app.state.identity = identity
     app.include_router(identity.router())
     app.include_router(AdminService(factory, identity).router())
+    app.include_router(AnalyticsService(factory, identity).router())
     app.include_router(BlogService(factory, identity).router())
     feedback = feedback or FeedbackService(factory, identity)
     app.state.feedback = feedback

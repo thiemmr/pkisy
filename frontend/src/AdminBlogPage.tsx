@@ -131,7 +131,6 @@ export function AdminBlogPage() {
 
   return (
     <div className="admin-page admin-blog-page">
-      <PageBack fallbackTo="/admin" fallbackLabel={t("管理发放")} />
       <div className="page-heading">
         <h1>
           <BookOpen size={30} />

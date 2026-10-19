@@ -121,6 +121,8 @@ def safe_return_path(value):
         "/me/trash",
         "/admin",
         "/admin/blog",
+        "/admin/analytics",
+        "/admin/grants",
         "/create",
         "/create/preview",
     } or any(

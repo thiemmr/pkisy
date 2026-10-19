@@ -65,7 +65,11 @@ for (const width of [390, 1280]) {
     });
     await page.goto("/");
     await page.locator(".account-trigger").click();
-    await page.getByRole("menuitem", { name: "Manage blog" }).click();
+    await page.getByRole("menuitem", { name: "Admin dashboard" }).click();
+    await page
+      .getByRole("navigation", { name: "Admin navigation" })
+      .getByRole("link", { name: "Manage blog" })
+      .click();
     await page
       .getByLabel("Post title", { exact: true })
       .fill("A new gathering");
@@ -75,12 +79,16 @@ for (const width of [390, 1280]) {
       .fill("Ideas for a fun evening.");
     const content =
       "First paragraph.\n\n<script>window.blogInjected = true</script>";
-    await page.getByRole("textbox", { name: "Body", exact: true }).fill(content);
+    await page
+      .getByRole("textbox", { name: "Body", exact: true })
+      .fill(content);
     await page
       .getByRole("button", { name: "Publish post", exact: true })
       .click();
     await expect(page.getByRole("alert")).toHaveText("Please retry publishing");
-    await expect(page.getByRole("textbox", { name: "Body", exact: true })).toHaveValue(content);
+    await expect(
+      page.getByRole("textbox", { name: "Body", exact: true }),
+    ).toHaveValue(content);
     await page
       .getByRole("button", { name: "Publish post", exact: true })
       .click();
@@ -151,9 +159,9 @@ test("normal accounts cannot access blog management", async ({ page }) => {
     0,
   );
   await page.locator(".account-trigger").click();
-  await expect(page.getByRole("menuitem", { name: "Manage blog" })).toHaveCount(
-    0,
-  );
+  await expect(
+    page.getByRole("menuitem", { name: "Admin dashboard" }),
+  ).toHaveCount(0);
   expect(requests).toBe(0);
 });
 

@@ -14,12 +14,18 @@ from urllib.parse import urlsplit
 
 import httpx
 from fastapi import APIRouter, HTTPException, Request, Response
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from starlette.concurrency import run_in_threadpool
 
 from . import billing, service
 from .games import lock_token
-from .models import BillingEvent, BillingPurchase, BillingSubscription, User
+from .models import (
+    BillingEvent,
+    BillingLedger,
+    BillingPurchase,
+    BillingSubscription,
+    User,
+)
 from .paddle_billing import CheckoutInput, timestamp
 
 
@@ -560,6 +566,10 @@ class CreemBilling:
                 raise ValueError()
             with service.transaction(self.factory) as db:
                 self.fulfill(db, event)
+                from .financial_ledger import capture_creem
+
+                capture_creem(db, event, self.settings)
+            self.enrich_financial_record(event)
         except (
             ValueError,
             KeyError,
@@ -569,6 +579,72 @@ class CreemBilling:
             OSError,
         ):
             raise HTTPException(400, "Webhook 数据无效") from None
+
+    def enrich_financial_record(self, event):
+        """Fetch missing paid totals after commit; an API outage never blocks access."""
+        data, kind = event["object"], event["eventType"]
+        if kind not in {"checkout.completed", "subscription.paid"}:
+            return
+        ref = (
+            object_id((data.get("order") or {}).get("transaction"))
+            if kind == "checkout.completed"
+            else data.get("last_transaction_id")
+        )
+        if not ref:
+            return
+        environment = (
+            "production" if self.settings.environment == "production" else "test"
+        )
+        with self.factory() as db:
+            item = db.scalar(
+                select(BillingLedger).where(
+                    BillingLedger.provider == "creem",
+                    BillingLedger.environment == environment,
+                    BillingLedger.kind == "payment",
+                    or_(
+                        BillingLedger.reference == ref,
+                        BillingLedger.payment_reference == ref,
+                    ),
+                )
+            )
+            if not item or item.amount_minor is not None or not item.purchase_id:
+                return
+            entry_id = item.id
+        try:
+            transaction = self.call(
+                "GET", "/transactions", params={"transaction_id": ref}
+            )
+        except HTTPException:
+            # The signed event is persisted with an unknown amount. A later
+            # webhook retry can enrich it without granting or counting twice.
+            return
+        if (
+            transaction.get("id") != ref
+            or transaction.get("mode") != self.settings.mode
+            or transaction.get("status")
+            not in {"paid", "refunded", "partially_refunded", "chargeback"}
+            or object_id(transaction.get("customer")) != object_id(data.get("customer"))
+        ):
+            return
+        if kind == "subscription.paid" and object_id(
+            transaction.get("subscription")
+        ) != data.get("id"):
+            return
+        if kind == "checkout.completed" and object_id(transaction.get("order")) != (
+            data.get("order") or {}
+        ).get("id"):
+            return
+        from .financial_ledger import money
+
+        amount, currency = money(
+            transaction.get("amount_paid"), transaction.get("currency")
+        )
+        if amount is not None:
+            with service.transaction(self.factory) as db:
+                lock_token(db, "ledger:" + entry_id)
+                item = db.get(BillingLedger, entry_id)
+                if item and item.amount_minor is None:
+                    item.amount_minor, item.currency = amount, currency
 
     def router(self):
         router = APIRouter()

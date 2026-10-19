@@ -153,7 +153,7 @@ export function AdminPage() {
           <Link
             className="button primary"
             state={{ backgroundLocation: location }}
-            to="/login?return_to=%2Fadmin"
+            to="/login?return_to=%2Fadmin%2Fgrants"
           >
             {ui("登录")}
           </Link>
@@ -162,16 +162,12 @@ export function AdminPage() {
     );
   return (
     <div className="admin-page">
-      <PageBack fallbackTo="/me" fallbackLabel={t("我的游戏")} />
       <div className="page-heading">
         <h1>
           <Gift size={30} />
           {t("管理发放")}
         </h1>
         <p>{t("给账号赠送游戏次数或 Plus 时长。")}</p>
-        <Link className="button secondary" to="/admin/blog">
-          {t("博客管理")}
-        </Link>
       </div>
       <form className="panel admin-search" onSubmit={search}>
         <label htmlFor="admin-query">{t("邮箱或用户 ID")}</label>
