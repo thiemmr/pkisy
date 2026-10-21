@@ -209,6 +209,12 @@ export const policies: Record<PolicyKey, Policy> = {
         ),
         paragraphs: [
           l(
+            "禁止成人色情或露骨性内容（NSFW）。不得提交包含此类内容的提示词，或要求 AI 生成此类内容；不得使用 Piksy 创建、发布或分享包含此类内容的游戏、题目、回答或结果。此禁令同样适用于仅涉及成年人的内容，即使所有参与者均为成年人并表示同意也不例外。不得尝试绕过内容安全限制。",
+            "Adult pornography and sexually explicit content (NSFW) are prohibited. Do not submit prompts containing or requesting such content, or use Piksy to create, publish or share games, questions, answers or results containing it, including AI-generated content. This prohibition also applies to content involving only adults, even if all participants are adults and consent. Do not attempt to bypass content safety restrictions.",
+            "成人向けポルノや性的に露骨なコンテンツ（NSFW）は禁止です。そのような内容を含むプロンプトの送信や AI への生成要求、または Piksy を使ったそのようなゲーム、問題、回答、結果の作成・公開・共有は禁止します。成人のみを扱う内容も対象で、参加者全員が成人で同意している場合も例外ではありません。コンテンツの安全制限を回避しようとする行為も禁止します。",
+            "성인 포르노 및 노골적인 성적 콘텐츠(NSFW)는 금지됩니다. 이러한 내용을 포함한 프롬프트를 제출하거나 AI에 생성을 요청해서는 안 되며, Piksy를 이용해 이러한 내용이 포함된 게임, 문제, 답변 또는 결과를 생성·게시·공유해서는 안 됩니다. 성인만을 다루는 콘텐츠도 금지되며, 모든 참가자가 성인이고 동의하더라도 예외가 아닙니다. 콘텐츠 안전 제한을 우회하려는 시도도 금지됩니다.",
+          ),
+          l(
             "请尊重共同参与的朋友，使用有权提供的内容。不得发布违法、仇恨、骚扰、欺诈、侵权或涉及未成年人的性内容，不得上传他人敏感隐私、攻击服务、绕过额度或通过自动化滥用资源。我们可为保护用户和服务采取限流、移除违规内容或暂停违规账号等措施；相关争议可通过联系邮箱提出。",
             "Respect other players and only provide content you are entitled to use. Do not submit illegal, hateful, harassing, fraudulent, infringing or child sexual content; expose others' sensitive information; attack the service; bypass credits; or automate abusive use. We may rate-limit misuse, remove violating content or suspend offending accounts to protect users and the service. Contact us to dispute a decision.",
             "参加者を尊重し、提供する権利のある内容のみを使用してください。違法、憎悪、嫌がらせ、詐欺、権利侵害、児童の性的内容、他人の機微情報の暴露、攻撃、回数制限の回避、自動化による濫用は禁止です。保護のため制限、削除、アカウント停止を行う場合があります。異議はメールでお知らせください。",
