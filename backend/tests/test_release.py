@@ -48,7 +48,12 @@ def test_failed_backup_cannot_start_candidate(deployment, monkeypatch):
     monkeypatch.setattr(deployment, "active", lambda: "app")
     monkeypatch.setattr(deployment, "running", lambda service: False)
     monkeypatch.setattr(deployment, "run", lambda *a, **kw: "")
-    monkeypatch.setattr(deployment, "dc", lambda *a, **kw: pytest.fail("candidate must not start"))
+    def config_only(*args, **kwargs):
+        assert args == ("config", "--format", "json"), "candidate must not start"
+        return json.dumps({"services": {"app": {"build": {"args": {
+            "PUBLIC_SITE_URL": "https://www.piksy.party",
+        }}}}})
+    monkeypatch.setattr(deployment, "dc", config_only)
 
     def fail(version):
         raise release.ReleaseError("backup failed")
@@ -70,6 +75,38 @@ def test_unhealthy_candidate_does_not_change_route(deployment, monkeypatch):
         deployment.switch("app-blue")
     assert deployment.config.read_text() == previous
     assert not deployment.pending.exists()
+
+
+def test_prepare_passes_only_public_origin_to_image_build(deployment, monkeypatch):
+    commands = []
+    monkeypatch.setattr(deployment, "require_infrastructure", lambda: None)
+    monkeypatch.setattr(deployment, "active", lambda: "app")
+    monkeypatch.setattr(deployment, "running", lambda service: False)
+    monkeypatch.setattr(deployment, "backup", lambda version: None)
+    monkeypatch.setattr(deployment, "health", lambda *a, **kw: None)
+    monkeypatch.setattr(deployment, "copy_assets", lambda service: None)
+
+    def run(command, **kwargs):
+        commands.append(command)
+        return ""
+
+    def dc(*args, **kwargs):
+        if args == ("config", "--format", "json"):
+            return json.dumps({"services": {"app": {
+                "build": {"args": {"PUBLIC_SITE_URL": "https://www.piksy.party"}},
+                "environment": {"AI_API_KEY": "private-must-not-enter-build"},
+            }}})
+        assert args[0] == "up"
+        return ""
+
+    monkeypatch.setattr(deployment, "run", run)
+    monkeypatch.setattr(deployment, "dc", dc)
+    deployment.prepare("app-blue", "seo-v1")
+    build = next(command for command in commands if command[:2] == ["docker", "build"])
+    assert build == [
+        "docker", "build", "--build-arg", "PUBLIC_SITE_URL=https://www.piksy.party",
+        "--tag", "test-release-release:seo-v1", ".",
+    ]
 
 
 def test_failed_reload_restores_file_and_live_route(deployment, monkeypatch):

@@ -4,6 +4,8 @@
 
 发布工具：`scripts/release.py`；叠加配置：`compose.release.yaml`。需要 Python 3.10+、Docker Engine 和 Docker Compose 2.24.4+。服务器需要能够同时运行两套应用，构建时也会消耗 CPU 和内存。
 
+环境文件必须提供正式 `PUBLIC_SITE_URL`（当前 `https://www.piksy.party`）。`prepare` 从 Compose 解析公开 build arg，传给 Docker，用于英语首页预渲染、canonical、sitemap 和 robots；不访问线上服务或数据库生成首页。导出或渲染失败会停止构建，不会启动候选。地址修改后需重新 prepare，详见 [首页 SEO](seo.md)。
+
 ## 先理解实际保证
 
 入口一直是同一个域名，数据库一直是原来的 PostgreSQL。准备新版时旧版继续接收请求；检查通过后，通过 Caddy reload 将新请求切到新版。脚本不停止旧容器、不重启数据库、不删除卷，也不自动恢复旧数据库。

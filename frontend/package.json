@@ -4,8 +4,11 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/build.mjs --catalog-only",
     "dev": "vite --host 0.0.0.0",
-    "build": "tsc -b && vite build",
+    "build": "node scripts/build.mjs",
+    "build:local": "node scripts/build.mjs --local",
+    "test:seo": "node --test scripts/seo-config.test.mjs",
     "test:e2e": "playwright test",
     "format": "prettier --write src tests *.ts *.json index.html"
   },

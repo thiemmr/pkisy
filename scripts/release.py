@@ -205,7 +205,17 @@ class Deployment:
         image = f"{self.project}-release:{version}"
         if self.run(["docker", "image", "ls", "--quiet", image]):
             raise ReleaseError("This version tag already exists. Use a new version; old images are retained.")
-        self.run(["docker", "build", "--tag", image, "."], capture=False, timeout=1800)
+        # Resolve the public build setting through the same Compose env-file
+        # semantics as normal production deploys. Never print the full config:
+        # it also contains server credentials.
+        config = json.loads(self.dc("config", "--format", "json"))
+        site_url = config["services"]["app"]["build"]["args"]["PUBLIC_SITE_URL"]
+        if not site_url:
+            raise ReleaseError("PUBLIC_SITE_URL is required for production SEO")
+        self.run([
+            "docker", "build", "--build-arg", f"PUBLIC_SITE_URL={site_url}",
+            "--tag", image, ".",
+        ], capture=False, timeout=1800)
         self.backup(version)
         self.env["PIKSY_RELEASE_IMAGE"] = image
         self.dc("up", "-d", "--no-deps", "--no-build", "--pull", "never", service, capture=False)

@@ -84,22 +84,34 @@ export const useAccount = () => useContext(AccountContext);
 // Reuse one bootstrap under React StrictMode. Browser credentials are never
 // fabricated from nicknames, and imported bearer credentials are erased.
 let bootstrap: Promise<AuthState> | undefined;
+function savedGuestCredentials() {
+  try {
+    return Object.keys(localStorage)
+      .filter((key) => /^most-likely:[0-9a-f-]{36}$/.test(key))
+      .map((key) => ({
+        room_id: key.slice("most-likely:".length),
+        token: localStorage.getItem(key)!,
+      }));
+  } catch {
+    return [];
+  }
+}
 async function bootstrapAccount() {
   await api<AuthState>("/auth/me"); // Establish the stable Guest Cookie first.
-  const credentials = Object.keys(localStorage)
-    .filter((key) => /^most-likely:[0-9a-f-]{36}$/.test(key))
-    .map((key) => ({
-      room_id: key.slice("most-likely:".length),
-      token: localStorage.getItem(key)!,
-    }));
+  const credentials = savedGuestCredentials();
   for (let i = 0; i < credentials.length; i += 20) {
     const imported = await api<{ imported: string[] }>(
       "/auth/import-guest",
       "POST",
       { credentials: credentials.slice(i, i + 20) },
     );
-    for (const id of imported.imported)
-      localStorage.removeItem("most-likely:" + id);
+    for (const id of imported.imported) {
+      try {
+        localStorage.removeItem("most-likely:" + id);
+      } catch {
+        /* Cookie-based sign in still works without browser storage. */
+      }
+    }
   }
   return api<AuthState>("/auth/me");
 }

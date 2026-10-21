@@ -16,6 +16,8 @@ node_modules/
 
 # Builds, test output, and local working artifacts
 dist/
+frontend/src/generated/
+frontend/.prerender/
 test-results/
 playwright-report/
 /artifacts/

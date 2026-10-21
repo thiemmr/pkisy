@@ -9,6 +9,7 @@ import {
 import { api, messageOf, type GameMode } from "./api";
 import { useLanguage, type Language } from "./i18n";
 import { usePlatformText } from "./platformContent";
+import catalog from "./generated/catalog.json";
 
 export interface CatalogMode {
   id: GameMode;
@@ -26,13 +27,16 @@ export function GameModeCards({
 }: { renderCard?: (mode: CatalogMode) => ReactNode } = {}) {
   const t = usePlatformText();
   const { language } = useLanguage();
-  const [modes, setModes] = useState<CatalogMode[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [modes, setModes] = useState<CatalogMode[]>(
+    catalog.modes as CatalogMode[],
+  );
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let active = true;
-    setLoading(true);
+    // Keep the build snapshot visible during revalidation and API outages.
+    setLoading(modes.length === 0);
     setError("");
     api<{ modes: CatalogMode[] }>("/game-modes")
       .then((data) => {
@@ -54,7 +58,7 @@ export function GameModeCards({
         {t("Loading games…")}
       </p>
     );
-  if (error)
+  if (error && modes.length === 0)
     return (
       <div className="catalog-note" role="alert">
         <p>{t("Games couldn't load. Please try again.")}</p>

@@ -5,12 +5,14 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import lightIcon from "./assets/piksy-mark.svg";
+import darkIcon from "./assets/piksy-mark-dark.svg";
 
 export type Theme = "light" | "dark";
 const storageKey = "piksy:theme";
 const brandIcons = {
-  light: new URL("./assets/piksy-mark.svg", import.meta.url).href,
-  dark: new URL("./assets/piksy-mark-dark.svg", import.meta.url).href,
+  light: lightIcon,
+  dark: darkIcon,
 };
 const validTheme = (value: unknown): value is Theme =>
   value === "light" || value === "dark";
@@ -39,8 +41,19 @@ const Context = createContext<{
   setTheme: (theme: Theme) => void;
 }>({ theme: "light", setTheme: () => {} });
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, updateTheme] = useState<Theme>(savedTheme);
+export function ThemeProvider({
+  children,
+  deferPreferences = false,
+}: {
+  children: ReactNode;
+  deferPreferences?: boolean;
+}) {
+  const [theme, updateTheme] = useState<Theme>(() =>
+    deferPreferences ? "light" : savedTheme(),
+  );
+  useEffect(() => {
+    if (deferPreferences) updateTheme(savedTheme());
+  }, [deferPreferences]);
   const setTheme = (value: Theme) => {
     updateTheme(value);
     applyTheme(value);

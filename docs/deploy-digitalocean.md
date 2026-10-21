@@ -13,7 +13,7 @@
 
 ## 上传源码
 
-将 `Dockerfile`、`backend/app/`、`backend/requirements.txt`、前端源码及 package-lock、`compose.production.yaml`、`deploy/Caddyfile` 和 `.env.production.example` 上传到同一个项目目录，例如 `/opt/piksy`。
+将 `Dockerfile`、`backend/app/`、`backend/requirements.txt`、`scripts/export_game_modes.py`、前端源码（包括 `frontend/scripts/`）及 package-lock、`compose.production.yaml`、`deploy/Caddyfile` 和 `.env.production.example` 上传到同一个项目目录，例如 `/opt/piksy`。
 
 不要上传本机 `.env`、数据库、备份、`.venv`、`node_modules`、邮件预览、浏览器测试文件或截图。前端在镜像内构建，不需要上传本地 `dist`。
 
@@ -31,6 +31,7 @@ chmod 600 /root/pkisy/.env.production
 编辑 `/root/pkisy/.env.production`（生产 Compose 默认直接读取该路径，无需 export）：
 
 - `PIKSY_DOMAIN` 填实际域名，不带协议、端口或路径。
+- `PUBLIC_SITE_URL` 填确认的正式 HTTPS origin（当前为 `https://www.piksy.party`），与 `PIKSY_DOMAIN` 一致。即使不启用支付也必须填写：Docker 构建用它生成英语首页 canonical、sitemap 和 robots。修改地址后必须重新构建；详见 [首页 SEO](seo.md)。
 - `POSTGRES_PASSWORD` 使用 `openssl rand -hex 32` 生成的随机值。数据库初始化后不要随意更改；数据库已有密码不会随环境变量自动变更。
 - 填入服务端 AI 配置；主模型和备用模型配置与本地相同。留空时生成题目不可用，经典题库仍可使用。
 - 当前邮箱登录入口默认隐藏（`AUTH_EMAIL_LOGIN_VISIBLE=false`），登录界面仅显示 Google 和匿名继续，旧注册/找回密码页面转到登录。现有账号和后端接口保留。以后重新开放时设置 `AUTH_EMAIL_LOGIN_VISIBLE=true`；若开放注册还需设置 `AUTH_EMAIL_REGISTRATION_ENABLED=true`，配置 Resend 或 SMTP、32 字符以上的随机 `EMAIL_CODE_SECRET`，将 `AUTH_EMAIL_DELIVERY` 改成 `resend` 或 `smtp`。Resend 必须使用验证过的发信域名。

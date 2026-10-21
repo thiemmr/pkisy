@@ -20,7 +20,10 @@ services:
       timeout: 3s
       retries: 20
   app:
-    build: .
+    build:
+      context: .
+      args:
+        SEO_BUILD_MODE: local
     environment:
       DATABASE_URL: postgresql+psycopg://game:${POSTGRES_PASSWORD:-local-game-only}@postgres:5432/most_likely
       REDIS_URL: redis://redis:6379/0

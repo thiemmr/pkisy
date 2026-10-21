@@ -27,7 +27,10 @@ services:
       timeout: 3s
       retries: 20
   app:
-    build: .
+    build:
+      context: .
+      args:
+        PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:?Set the confirmed production HTTPS origin}
     init: true
     restart: unless-stopped
     env_file: ${PIKSY_ENV_FILE:-.env}
@@ -60,7 +63,7 @@ services:
       FEEDBACK_TO: ${FEEDBACK_TO:-}
       ADMIN_USER_IDS: ${ADMIN_USER_IDS:-}
       BILLING_PROVIDER: ${BILLING_PROVIDER:-paddle}
-      PUBLIC_SITE_URL: https://${PIKSY_DOMAIN:?Set your public domain}
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:?Set the confirmed production HTTPS origin}
       CREEM_ENV: ${CREEM_ENV:-test}
       CREEM_API_KEY: ${CREEM_API_KEY:-}
       CREEM_WEBHOOK_SECRET: ${CREEM_WEBHOOK_SECRET:-}

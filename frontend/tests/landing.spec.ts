@@ -295,13 +295,13 @@ test("all languages preserve read-only modes and mobile layout without technolog
   }
 });
 
-test("catalog failures do not block Start Playing", async ({ page }) => {
+test("catalog failures preserve built cards and do not block Start Playing", async ({ page }) => {
   let fail = true;
   await page.route("**/api/game-modes", async (route) =>
     fail ? route.fulfill({ status: 503, body: "{}" }) : route.continue(),
   );
   await page.goto("/");
-  await expect(page.getByRole("alert")).toContainText("Games couldn't load");
+  await expect(page.locator(".game-mode-card")).toHaveCount(3);
   await page
     .locator(".landing-actions")
     .getByRole("link", { name: "Start Playing" })
@@ -312,8 +312,8 @@ test("catalog failures do not block Start Playing", async ({ page }) => {
     page.locator(".designer-composer .button.primary"),
   ).toBeEnabled();
   await page.goto("/");
-  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.locator(".game-mode-card")).toHaveCount(3);
   fail = false;
-  await page.getByRole("button", { name: "Try again", exact: true }).click();
+  await page.reload();
   await expect(page.locator(".game-mode-card")).toHaveCount(3);
 });

@@ -102,7 +102,7 @@ Compose 包含健康检查、持久化卷和 AI 配置传递。完整 PostgreSQL
 
 ## WSL 测试域名（Cloudflare Tunnel）
 
-使用独立配置 `compose.tunnel.yaml`，沿用项目根目录 `.env`。在 `.env` 中增加 `PIKSY_DOMAIN=www.piksy.party`（不带协议或末尾的点），保留现有数据库密码、AI 配置和 `PADDLE_ENV=sandbox`。这份配置自动设置 HTTPS 来源、安全 Cookie 和 Google 回调地址，并保留 Paddle 沙箱测试能力。若使用 Google 登录，需在 Google 控制台允许 `https://www.piksy.party/api/auth/google/callback`。
+使用独立配置 `compose.tunnel.yaml`，沿用项目根目录 `.env`。在 `.env` 中增加 `PIKSY_DOMAIN=www.piksy.party`（不带协议或末尾的点）和 `PUBLIC_SITE_URL=https://www.piksy.party`，保留现有数据库密码、AI 配置和 `PADDLE_ENV=sandbox`。该域名现已确认为正式规范地址；`PUBLIC_SITE_URL` 也在构建时生成 SEO 文件，不再根据隧道 Host 推断。这份配置自动设置 HTTPS 来源、安全 Cookie 和 Google 回调地址，并保留 Paddle 沙箱测试能力。若使用 Google 登录，需在 Google 控制台允许 `https://www.piksy.party/api/auth/google/callback`。
 
 在 WSL 项目目录运行：
 
@@ -119,6 +119,8 @@ curl --fail http://127.0.0.1:8000/api/health
 在同一目录、同一 Compose 项目名下，从默认 `compose.yaml` 切换时会复用原来的服务和命名数据卷。若之前使用了生产配置的 `piksy` 项目或自定义 `-p`，需先确认项目名和数据卷。不要执行 `down -v`。以后更新代码继续使用 `-f compose.tunnel.yaml`；仅修改应用环境配置时执行 `docker compose -f compose.tunnel.yaml up -d --force-recreate app`。
 
 ## 前端开发
+
+首页已接入构建时英语预渲染，FastAPI 为 `/` 返回独立 `home.html`，其他路由继续使用 SPA。正式地址通过 `PUBLIC_SITE_URL` 显式配置；sitemap 第一阶段只列首页，robots 允许公开内容和静态资源。正式构建、Docker/双版本发布及验收见 [首页 SEO](docs/seo.md)。本地 `start.ps1` 使用不含正式 canonical 的 `build:local`，不能将该产物用于正式发布。
 
 后端启动后，在另一终端执行：
 

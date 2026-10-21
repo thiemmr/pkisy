@@ -606,6 +606,22 @@ def create_app(
     directory = Path(
         static_dir or Path(__file__).resolve().parents[2] / "frontend" / "dist"
     )
+
+    # These must never fall through to the SPA, including before a first build.
+    @app.get("/sitemap.xml", include_in_schema=False)
+    def sitemap():
+        file = directory / "sitemap.xml"
+        if not file.is_file():
+            raise HTTPException(404)
+        return FileResponse(file, media_type="application/xml")
+
+    @app.get("/robots.txt", include_in_schema=False)
+    def robots():
+        file = directory / "robots.txt"
+        if not file.is_file():
+            raise HTTPException(404)
+        return FileResponse(file, media_type="text/plain")
+
     if directory.is_dir():
         app.mount("/assets", StaticFiles(directory=directory / "assets"), name="assets")
 
@@ -613,6 +629,11 @@ def create_app(
         def frontend(path: str):
             if path.startswith(("api/", "ws/")):
                 raise HTTPException(404)
+            if not path:
+                home = directory / "home.html"
+                if not home.is_file():
+                    raise HTTPException(503, "Frontend prerender missing; rebuild the frontend")
+                return FileResponse(home, media_type="text/html")
             file = directory / path
             if path in {"favicon.svg"} and file.is_file():
                 return FileResponse(file)

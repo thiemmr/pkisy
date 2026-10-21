@@ -1,31 +1,26 @@
 import React from "react";
-import ReactDOM from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
-import { LanguageProvider } from "./i18n";
-import { AccountProvider } from "./Account";
-import { BillingProvider } from "./Billing";
-import { ThemeProvider } from "./theme";
+import { RootProviders } from "./RootProviders";
 import "./account.css";
 import "./styles.css";
 import "./designer.css";
 import "./analysis.css";
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
+const root = document.getElementById("root")!;
+const prerendered = root.dataset.prerendered === "home";
+const app = (
   <React.StrictMode>
     <BrowserRouter>
-      <ThemeProvider>
-        <LanguageProvider>
-          <AccountProvider>
-            <BillingProvider>
-              <App />
-            </BillingProvider>
-          </AccountProvider>
-        </LanguageProvider>
-      </ThemeProvider>
+      <RootProviders prerendered={prerendered}>
+        <App />
+      </RootProviders>
     </BrowserRouter>
-  </React.StrictMode>,
+  </React.StrictMode>
 );
+if (prerendered) hydrateRoot(root, app);
+else createRoot(root).render(app);
 
 import "./modes.css";
 import "./brand.css";

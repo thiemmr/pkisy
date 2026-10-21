@@ -1131,18 +1131,32 @@ const Context = createContext<{
   setLanguage: () => {},
   adoptGameLanguage: () => {},
 });
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [preference, setPreference] = useState(() => {
-    try {
-      const saved = localStorage.getItem(key);
-      return {
-        language: valid(saved) ? saved : ("en" as Language),
-        explicitlySelected: valid(saved),
-      };
-    } catch {
-      return { language: "en" as Language, explicitlySelected: false };
-    }
-  });
+function savedPreference() {
+  try {
+    const saved = localStorage.getItem(key);
+    return {
+      language: valid(saved) ? saved : ("en" as Language),
+      explicitlySelected: valid(saved),
+    };
+  } catch {
+    return { language: "en" as Language, explicitlySelected: false };
+  }
+}
+export function LanguageProvider({
+  children,
+  deferPreferences = false,
+}: {
+  children: ReactNode;
+  deferPreferences?: boolean;
+}) {
+  const [preference, setPreference] = useState(() =>
+    deferPreferences
+      ? { language: "en" as Language, explicitlySelected: false }
+      : savedPreference(),
+  );
+  useEffect(() => {
+    if (deferPreferences) setPreference(savedPreference());
+  }, [deferPreferences]);
   const { language } = preference;
   const setLanguage = useCallback((language: Language) => {
     setPreference({ language, explicitlySelected: true });

@@ -12,6 +12,7 @@ import { GameModeCards, type CatalogMode } from "./GameModes";
 import { usePlatformText } from "./platformContent";
 import { useLandingContent } from "./landingContent";
 import { CharacterFace } from "./Avatar";
+import { HomeSeo } from "./HomeSeo";
 import "./landing.css";
 import "./landingRefined.css";
 
@@ -111,6 +112,9 @@ function DemoCard({ mode }: { mode: CatalogMode }) {
           {name}
         </h3>
       </div>
+      <p className="pk-mode-description">
+        {mode.descriptions[language] || mode.descriptions.en}
+      </p>
       <h4 className="pk-question" id={`demo-question-${mode.id}`}>
         {question.question}
       </h4>
@@ -189,6 +193,7 @@ export function LandingPage() {
   const { text: c } = useLandingContent();
   return (
     <div className="landing-page refined-home">
+      <HomeSeo />
       <section className="pk-hero landing-hero" aria-labelledby="pk-home-title">
         <div className="pk-sticker" aria-hidden="true">
           “{c("sticker")}”<ArrowUpRight size={22} />

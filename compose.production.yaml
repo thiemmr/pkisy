@@ -34,7 +34,10 @@ services:
     logging: *logging
 
   app:
-    build: .
+    build:
+      context: .
+      args:
+        PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:?Set the confirmed production HTTPS origin}
     init: true
     restart: unless-stopped
     # Default server file; release.py can override this for another installation.

@@ -111,6 +111,9 @@ for (const width of [320, 390, 1280]) {
     await page.locator(".settings-button").click();
     await trigger.click();
     await expect(page.getByRole("menuitem", { name: "Pricing" })).toHaveCount(0);
+    // On small screens the expanded menu overlays the header navigation.
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("menu")).toBeHidden();
     await page.locator(".header-pricing").click();
     await expect(page).toHaveURL(/\/price$/);
     await expect(page.getByRole("menu")).toBeHidden();

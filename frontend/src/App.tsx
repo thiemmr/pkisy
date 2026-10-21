@@ -75,12 +75,8 @@ import {
 } from "./gameNavigation";
 import { useTheme } from "./theme";
 import { HostLeaveDialog } from "./HostLeaveDialog";
-
-const piksyLogo = new URL("./assets/piksy-wordmark.svg", import.meta.url).href;
-const piksyLogoDark = new URL(
-  "./assets/piksy-wordmark-dark.svg",
-  import.meta.url,
-).href;
+import piksyLogo from "./assets/piksy-wordmark.svg";
+import piksyLogoDark from "./assets/piksy-wordmark-dark.svg";
 
 function Logo() {
   const t = useT();
