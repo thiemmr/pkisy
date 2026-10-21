@@ -18,7 +18,7 @@ AI 设计内容并解说后端已经计算的事实，人数、阶段、答案�
 
 ## 仓库文件与本地产物
 
-公开政策页：`/terms`（服务条款）、`/privacy`（隐私政策）、`/refund`（退款政策），无需登录，可从全站页脚访问，支持四种界面语言及浅色/深色主题。正文与公开联系资料集中在 `frontend/src/legalContent.ts`；修改后需重新构建前端。运营者确认的公开名称为 `Piksy`，所在地为中国北京，联系邮箱为 `m1285539569@gmail.com`。所在地会随界面语言显示对应译文。
+公开政策页：`/terms`（服务条款）、`/privacy`（隐私政策）、`/refund`（退款政策），无需登录，可从全站页脚访问，支持四种界面语言及浅色/深色主题。正文与公开主体资料集中在 `frontend/src/legalContent.ts`；修改后需重新构建前端。运营者确认的公开名称为 `Piksy`，所在地为中国北京。对外邮箱统一为 `support@piksy.party`，由 `frontend/src/support.ts` 管理，三个政策页联系区、首页页脚和反馈弹窗共用该配置。所在地会随界面语言显示对应译文。
 
 这些页面说明现有服务规则，不增加自动退款接口或账号删除接口。退款通过联系邮箱或 Paddle 支持人工申请，涉及额度/权益的调整应与已批准的退款核对处理。隐私页记录了本版本实际主备模型接口；切换服务商、数据用途、部署地区或保留措施时，需同步核实并更新对应说明。支付条款与退款说明核对自 Paddle 当前的 [Buyer Terms](https://www.paddle.com/legal/buyer-terms)、[Refund Policy](https://www.paddle.com/legal/refund-policy)，保留适用的消费者强制性权利。
 

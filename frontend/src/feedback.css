@@ -105,6 +105,23 @@
 .feedback-dialog .error-note {
   margin: 0;
 }
+.feedback-contact {
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.feedback-contact a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+.feedback-contact a:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
 .feedback-success {
   display: flex;
   flex-direction: column;

@@ -3,9 +3,15 @@ import { useLocation } from "react-router-dom";
 import { MessageSquare, X, Check } from "lucide-react";
 import { api, ApiError } from "./api";
 import { useLanguage } from "./i18n";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "./support";
 import "./feedback.css";
 
 const texts: Record<string, [string, string, string]> = {
+  也可以发邮件至: [
+    "You can also email us at",
+    "メールでのご連絡：",
+    "이메일로도 의견을 보내주세요:",
+  ],
   意见反馈: ["Send feedback", "フィードバック", "의견 보내기"],
   反馈内容: ["Your feedback", "内容", "의견 내용"],
   "哪里遇到了问题，或有什么建议？": [
@@ -251,6 +257,9 @@ export function FeedbackDialog({
           </button>
         </form>
       )}
+      <p className="feedback-contact">
+        {t("也可以发邮件至")} <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>
+      </p>
     </dialog>
   );
 }

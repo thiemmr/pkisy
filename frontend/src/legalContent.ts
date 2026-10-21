@@ -1,4 +1,5 @@
 import type { Language } from "./i18n";
+import { SUPPORT_EMAIL } from "./support";
 
 type Copy = Record<Language, string>;
 const l = (zh: string, en: string, ja: string, ko: string): Copy => ({
@@ -10,10 +11,10 @@ const l = (zh: string, en: string, ja: string, ko: string): Copy => ({
 
 // Public information only. Keep this in sync when the operator or providers change.
 export const legalSite = {
-  email: "m1285539569@gmail.com",
+  email: SUPPORT_EMAIL,
   operatorName: "Piksy",
   countryOrRegion: l("中国北京", "Beijing, China", "中国・北京", "중국 베이징"),
-  updatedAt: "2026-10-18",
+  updatedAt: "2026-10-21",
 };
 
 export type PolicyKey = "terms" | "privacy" | "refund";

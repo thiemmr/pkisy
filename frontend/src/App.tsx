@@ -53,6 +53,7 @@ import { blogUi, useBlogText } from "./blogContent";
 import { usePlatformText } from "./platformContent";
 import { PricingFaqPage } from "./PricingFaq";
 import { LegalLinks, LegalPage } from "./LegalPages";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "./support";
 import { AccountEntry, LoginModal, SaveResult, useAccount } from "./Account";
 import {
   CreditsNote,
@@ -150,6 +151,11 @@ function Layout({
           MADE FOR GOOD COMPANY <Heart size={12} />
         </span>
         <LegalLinks footer />
+        {location.pathname === "/" && (
+          <a className="footer-support" href={SUPPORT_MAILTO}>
+            {SUPPORT_EMAIL}
+          </a>
+        )}
       </footer>
     </>
   );

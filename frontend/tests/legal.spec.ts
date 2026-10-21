@@ -50,7 +50,7 @@ for (const language of Object.keys(titles) as (keyof typeof titles)[]) {
         await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 320);
         await expect(page.locator("#contact a")).toHaveAttribute(
           "href",
-          "mailto:m1285539569@gmail.com",
+          "mailto:support@piksy.party",
         );
         await page.locator('.legal-contents a[href="#contact"]').click();
         await expect(page.locator("#contact")).toBeInViewport();

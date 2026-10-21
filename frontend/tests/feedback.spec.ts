@@ -9,6 +9,10 @@ for (const width of [320, 390, 1280]) {
       route.fulfill({ json: { user: null, google_enabled: true } }),
     );
     await page.goto("/");
+    await expect(page.locator("footer .footer-support")).toHaveAttribute(
+      "href",
+      "mailto:support@piksy.party",
+    );
     const feedback = page.locator(".header-feedback");
     const blog = page.locator(".header-blog");
     await expect(feedback).toHaveText("Send feedback");
@@ -23,6 +27,13 @@ for (const width of [320, 390, 1280]) {
       exact: true,
     });
     await expect(dialog).toBeVisible();
+    await expect(dialog.locator(".feedback-contact a")).toHaveText(
+      "support@piksy.party",
+    );
+    await expect(dialog.locator(".feedback-contact a")).toHaveAttribute(
+      "href",
+      "mailto:support@piksy.party",
+    );
     await expect(page.locator(".feedback-dialog")).toHaveCount(1);
     await page.keyboard.press("Escape");
     await expect(feedback).toBeFocused();
