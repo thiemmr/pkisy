@@ -33,6 +33,26 @@ API Key、Webhook Secret、两个 Product ID 从 **同一个 Creem Live 商店**
 
 生产 Compose 已通过 `env_file` 读取项目目录 `.env.production`，无需再添加 Creem 字段到 `environment`；也不要添加空值覆盖。若服务器曾手动改过 `env_file`，确保它指向 `/root/pkisy/.env.production`。本地 Compose 与 tunnel 配置也已添加 Creem 字段。
 
+### 管理员零元结账测试
+
+登录 `ADMIN_USER_IDS` 中的管理员账号，从后台导航打开 **支付测试**（`/admin/payment-test`）。普通用户和游客看不到测试按钮；配置、下单和测试订单查询均由后端校验登录身份与管理员权限，分别返回 401/403。商品 ID 不通过公开支付配置返回。
+
+在当前 Creem 环境对应的商店创建一个独立商品：**USD 0、onetime、active**，关闭试用期、用量计费与自选金额。不得复用游戏包或 Plus 商品。Creem [创建商品文档](https://docs.creem.io/api-reference/endpoint/create-product)允许 `price=0`。将它的 Product ID 写入服务器原有 `.env.production`：
+
+```dotenv
+CREEM_ADMIN_TEST_PRODUCT_ID=prod_你的零元商品ID
+```
+
+保留 `BILLING_PROVIDER=creem`、正确的 `CREEM_ENV`、API Key、Webhook Secret、`PUBLIC_SITE_URL` 和管理员配置。测试入口只需这些凭证和零元商品即可启用，不要求先配置两个收费商品。正式站测试可保持 `CREEM_ENV=production`，无需切换整个网站的支付环境。留空测试商品 ID 即禁用新的测试结账。
+
+更新代码后按原部署流程重新构建并重建容器；生产 Compose 的 `env_file` 自动传入新配置，本地和 tunnel Compose 也已显式接入。只修改环境变量时也需重建容器，单纯 restart 不会重新读取环境。镜像构建文件无需新增逻辑。启动时自动执行幂等增量迁移 `020_admin_payment_test`，为现有订单补 `is_admin_test=false`，保留已有数据。部署前照常备份数据库。
+
+点击“开始零元结账测试”会由服务器校验商品并创建数量为 1 的 Creem checkout，返回 `/admin/payment-test?purchase=...`。请求只接受幂等 token，商品、价格、到账账号和 10 局额度均由服务器决定；重试复用原订单。跳转返回不发放额度，只有已验签、匹配本地订单的零元 USD 完成事件才为**发起测试的管理员账号增加 10 局可实际使用的额度**。重复事件不会重复发放。不需要另设 Webhook，复用下文地址的 `checkout.completed` 事件。
+
+订单和零金额流水保留审计标记，后台收入、销量和新会员统计排除这些订单。关闭入口、修改测试商品或撤销管理员权限后，已经创建的订单仍可通过真实签名回调完成；撤权后不能继续下单、恢复结账或查询测试订单。测试额度不自动回收。
+
+验收时分别用管理员、普通账号和未登录状态访问入口，完成一次结账后检查本站显示已到账及游戏包增加 10 局，再重放同一有效事件确认额度不再增加。零元商品只验证结账、回调和到账链路，**不能证明真实银行卡扣款、税费或订阅续费正常**；这些仍需 Creem Test Mode 或独立的真实支付验收。
+
 ### 回调与交付
 
 在 Creem 的 Developers / Webhooks 中创建 HTTPS 目标：

@@ -58,7 +58,9 @@ def financial(db, start, end, environment):
         BillingLedger.environment == environment,
         BillingLedger.occurred_at >= start,
         BillingLedger.occurred_at < end,
-        BillingLedger.purchase_id.is_not(None),
+        BillingLedger.purchase_id.in_(
+            select(BillingPurchase.id).where(BillingPurchase.is_admin_test.is_(False))
+        ),
     )
     result = {}
     for kind in ("payment", "refund"):
@@ -93,6 +95,7 @@ def financial(db, start, end, environment):
             .select_from(BillingPurchase)
             .where(
                 BillingPurchase.kind == kind,
+                BillingPurchase.is_admin_test.is_(False),
                 BillingPurchase.status == "COMPLETED",
                 BillingPurchase.completed_at >= start,
                 BillingPurchase.completed_at < end,

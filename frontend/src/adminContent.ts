@@ -1,6 +1,47 @@
 import { useLanguage } from "./i18n";
 
 const words: Record<string, [string, string, string]> = {
+  支付测试: ["Payment test", "決済テスト", "결제 테스트"],
+  零元测试游戏包: [
+    "Free test game pack",
+    "無料テストゲームパック",
+    "무료 테스트 게임 팩",
+  ],
+  开始零元结账测试: [
+    "Start free checkout test",
+    "無料決済テストを開始",
+    "무료 결제 테스트 시작",
+  ],
+  当前游戏包额度: [
+    "Current pack credits",
+    "現在のパック回数",
+    "현재 게임 팩 횟수",
+  ],
+  "仅管理员可使用的 Creem 零元结账测试。": [
+    "Admin-only free checkout test with Creem.",
+    "管理者専用の Creem 無料決済テストです。",
+    "관리자 전용 Creem 무료 결제 테스트입니다.",
+  ],
+  "完成结账并收到有效回调后，为当前账号增加 10 局真实额度；不计入销售统计。": [
+    "After checkout and a verified webhook, this account receives 10 usable game credits. Test orders are excluded from sales analytics.",
+    "決済完了と有効な通知の確認後、このアカウントに利用可能な10回を追加します。売上集計からは除外されます。",
+    "결제 완료 및 유효한 웹훅 확인 후 현재 계정에 실제 사용 가능한 10회를 지급합니다. 매출 통계에서는 제외됩니다.",
+  ],
+  "此测试验证结账、回调和到账，不验证银行卡扣款或订阅续费。": [
+    "Checks checkout, webhooks and credit delivery. Card charges and subscription renewals are not tested.",
+    "決済画面、通知、回数の反映を確認します。カード請求や定期更新は確認しません。",
+    "결제 페이지, 웹훅 및 지급을 확인합니다. 카드 청구나 구독 갱신은 테스트하지 않습니다.",
+  ],
+  "测试入口未启用。请配置 Creem 和独立的零元测试商品。": [
+    "Test checkout is disabled. Configure Creem and a separate free test product.",
+    "テスト決済は無効です。Creem と専用の無料商品を設定してください。",
+    "테스트 결제가 비활성화되었습니다. Creem 및 별도의 무료 테스트 상품을 설정하세요.",
+  ],
+  "测试商品已变更，请刷新页面。": [
+    "The test product changed. Please reload.",
+    "テスト商品が変更されました。再読み込みしてください。",
+    "테스트 상품이 변경되었습니다. 새로고침하세요.",
+  ],
   "金额数据尚不完整，以下仅展示已记录金额。": [
     "Financial data is incomplete. Only recorded amounts are shown below.",
     "金額データは不完全です。以下は記録済みの金額のみです。",

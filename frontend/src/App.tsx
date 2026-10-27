@@ -67,6 +67,7 @@ import { TrashPage } from "./TrashPage";
 import { AdminLayout } from "./AdminLayout";
 import { AdminAnalyticsPage } from "./AdminAnalyticsPage";
 import { AdminPage } from "./AdminPage";
+import { AdminPaymentTestPage } from "./AdminPaymentTestPage";
 import { AdminBlogPage } from "./AdminBlogPage";
 import {
   GameBack,
@@ -1061,6 +1062,7 @@ export default function App() {
                       "/admin",
                       "/admin/blog",
                       "/admin/grants",
+                      "/admin/payment-test",
                       "/admin/analytics",
                     ].includes(blogReturn)
                   ? blogReturn
@@ -1118,6 +1120,7 @@ export default function App() {
           <Route index element={<Navigate to="/admin/analytics" replace />} />
           <Route path="analytics" element={<AdminAnalyticsPage />} />
           <Route path="grants" element={<AdminPage />} />
+          <Route path="payment-test" element={<AdminPaymentTestPage />} />
           <Route path="blog" element={<AdminBlogPage />} />
         </Route>
         <Route

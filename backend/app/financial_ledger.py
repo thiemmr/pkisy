@@ -233,6 +233,9 @@ def capture_creem(db, event, settings):
         reference = f"pack:{order.id}" if order.kind == "pack" else transaction_id
         payment_reference = transaction_id or receipt.get("id")
         amount, currency = receipt.get("amount_paid"), receipt.get("currency")
+        if order.is_admin_test:
+            # fulfill() verified the signed zero-amount USD receipt before capture.
+            amount, currency = 0, "USD"
     else:
         payment_reference = None
         receipt = data.get("last_transaction") or {}

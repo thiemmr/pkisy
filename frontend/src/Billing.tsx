@@ -442,19 +442,27 @@ export function PaymentConfirmation() {
     setError("");
     const check = async () => {
       try {
-        const order = await api<{ fulfilled: boolean; kind: "pack" | "plus" }>(
-          `/billing/purchases/${encodeURIComponent(purchaseId)}`,
-        );
+        const order = await api<{
+          fulfilled: boolean;
+          kind: "pack" | "plus";
+          is_admin_test?: boolean;
+          price_id?: string;
+        }>(`/billing/purchases/${encodeURIComponent(purchaseId)}`);
         if (!active) return;
         if (order.fulfilled) {
-          clearPendingToken("purchase:" + order.kind);
+          if (order.is_admin_test) {
+            if (order.price_id)
+              clearPendingToken(
+                `admin-payment-test:${user.id}:${order.price_id}`,
+              );
+          } else clearPendingToken("purchase:" + order.kind);
           await refresh();
           if (active) setState("ready");
           return;
         }
       } catch (e) {
         if (!active) return;
-        if (e instanceof ApiError && (e.status === 401 || e.status === 404)) {
+        if (e instanceof ApiError && [401, 403, 404].includes(e.status)) {
           setError(messageOf(e));
           return;
         }

@@ -6,7 +6,7 @@ from sqlalchemy.schema import CreateTable
 from .database import Base
 from .models import Answer, BlogPost, Room, User
 
-REVISION = "019_admin_analytics"
+REVISION = "020_admin_payment_test"
 ADDITIONS = {
     "language": "VARCHAR(8) NOT NULL DEFAULT 'zh-CN'",
     "config": "JSON NOT NULL DEFAULT '{}'",
@@ -93,6 +93,7 @@ def _migrate(connection, engine):
             "completed_environment": "VARCHAR(16)",
             "provider": "VARCHAR(16) NOT NULL DEFAULT 'paddle'",
             "checkout_url": "VARCHAR(2048)",
+            "is_admin_test": "BOOLEAN NOT NULL DEFAULT FALSE",
         },
         "billing_subscriptions": {
             "provider": "VARCHAR(16) NOT NULL DEFAULT 'paddle'",

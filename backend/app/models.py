@@ -12,6 +12,7 @@ from sqlalchemy import (
     Integer,
     String,
     UniqueConstraint,
+    false,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, synonym
@@ -226,6 +227,9 @@ class BillingPurchase(Base):
         String(16), default="paddle", server_default="paddle"
     )
     checkout_url: Mapped[str | None] = mapped_column(String(2048), nullable=True)
+    is_admin_test: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false()
+    )
     price_id: Mapped[str] = mapped_column(String(64))
     transaction_id: Mapped[str | None] = mapped_column(
         String(64), nullable=True, unique=True

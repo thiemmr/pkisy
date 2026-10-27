@@ -1,5 +1,11 @@
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { BarChart3, BookOpen, Gift, ShieldCheck } from "lucide-react";
+import {
+  BarChart3,
+  BookOpen,
+  Gift,
+  ShieldCheck,
+  FlaskConical,
+} from "lucide-react";
 import { useAccount } from "./Account";
 import { useAdminText } from "./adminContent";
 import { useT } from "./i18n";
@@ -48,6 +54,10 @@ export function AdminLayout() {
           <NavLink to="/admin/grants">
             <Gift size={18} />
             {t("管理发放")}
+          </NavLink>
+          <NavLink to="/admin/payment-test">
+            <FlaskConical size={18} />
+            {t("支付测试")}
           </NavLink>
         </nav>
         <Link className="admin-return" to="/me">

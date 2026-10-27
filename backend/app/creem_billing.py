@@ -14,6 +14,7 @@ from urllib.parse import urlsplit
 
 import httpx
 from fastapi import APIRouter, HTTPException, Request, Response
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import or_, select
 from starlette.concurrency import run_in_threadpool
 
@@ -27,6 +28,13 @@ from .models import (
     User,
 )
 from .paddle_billing import CheckoutInput, timestamp
+
+
+class AdminTestInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    request_token: str = Field(
+        min_length=32, max_length=128, pattern=r"^[A-Za-z0-9_-]+$"
+    )
 
 
 def object_id(value):
@@ -68,6 +76,7 @@ class CreemSettings:
     pack_product_id: str = ""
     plus_product_id: str = ""
     site_url: str = ""
+    admin_test_product_id: str = ""
 
     @classmethod
     def from_env(cls):
@@ -85,6 +94,7 @@ class CreemSettings:
                     "CREEM_GAME_PACK_PRODUCT_ID",
                     "CREEM_PLUS_MONTHLY_PRODUCT_ID",
                     "PUBLIC_SITE_URL",
+                    "CREEM_ADMIN_TEST_PRODUCT_ID",
                 )
             ),
         )
@@ -96,7 +106,7 @@ class CreemSettings:
         return settings
 
     @property
-    def configured(self):
+    def credentials_configured(self):
         try:
             url = urlsplit(self.site_url)
             valid_site = (
@@ -124,14 +134,29 @@ class CreemSettings:
                 == (self.environment == "test")
                 and self.webhook_secret
                 and valid_site
-                and all(
-                    re.fullmatch(r"prod_[A-Za-z0-9]{1,59}", p)
-                    for p in (self.pack_product_id, self.plus_product_id)
-                )
-                and self.pack_product_id != self.plus_product_id
             )
         except ValueError:
             return False
+
+    @property
+    def configured(self):
+        return bool(
+            self.credentials_configured
+            and all(
+                re.fullmatch(r"prod_[A-Za-z0-9]{1,59}", p)
+                for p in (self.pack_product_id, self.plus_product_id)
+            )
+            and self.pack_product_id != self.plus_product_id
+        )
+
+    @property
+    def admin_test_configured(self):
+        return bool(
+            self.credentials_configured
+            and re.fullmatch(r"prod_[A-Za-z0-9]{1,59}", self.admin_test_product_id)
+            and self.admin_test_product_id
+            not in (self.pack_product_id, self.plus_product_id)
+        )
 
     @property
     def base_url(self):
@@ -158,7 +183,7 @@ class CreemBilling:
         self._prices_cache = (0, None)
 
     def call(self, method, path, body=None, params=None):
-        if not self.settings.configured:
+        if not self.settings.credentials_configured:
             raise HTTPException(503, "购买暂未开放，请稍后再来。")
         try:
             with httpx.Client(transport=self.transport, timeout=20) as client:
@@ -191,7 +216,7 @@ class CreemBilling:
         except (ValueError, TypeError):
             raise HTTPException(502, "支付服务返回异常") from None
 
-    def validate_product(self, product, kind):
+    def validate_product(self, product, kind, *, admin_test=False):
         valid_cycle = product.get("billing_type") == (
             "onetime" if kind == "pack" else "recurring"
         )
@@ -204,13 +229,21 @@ class CreemBilling:
                 valid_cycle and product.get("recurring_interval_count", 1) == 1
             )
         if not (
-            product.get("id") == self.settings.product(kind)
+            product.get("id")
+            == (
+                self.settings.admin_test_product_id
+                if admin_test
+                else self.settings.product(kind)
+            )
             and product.get("mode") == self.settings.mode
             and product.get("status") == "active"
             and product.get("currency") == "USD"
-            and product.get("price") == (499 if kind == "pack" else 999)
+            and type(product.get("price")) is int
+            and product.get("price")
+            == (0 if admin_test else 499 if kind == "pack" else 999)
             and not product.get("trial_period_days")
             and not product.get("usage_prices")
+            and not product.get("pay_what_you_want")
             and valid_cycle
         ):
             raise HTTPException(503, "购买方案尚未准备好，请稍后再来。")
@@ -251,27 +284,51 @@ class CreemBilling:
             "completed": order.status == "COMPLETED",
         }
 
-    def create_checkout(self, body, request):
-        resumed = self.resume_checkout(body, request)
+    def checkout_user(self, db, request, admin_test):
+        user = self.identity.current_user(db, request, required=True)
+        if admin_test and not self.identity.is_admin(user):
+            raise HTTPException(403, "仅管理员可以使用此功能")
+        return user
+
+    def checkout_configured(self, admin_test):
+        return (
+            self.settings.admin_test_configured
+            if admin_test
+            else self.settings.configured
+        )
+
+    @staticmethod
+    def purchase_id(user_id, token, admin_test):
+        prefix = "creem:admin-test:" if admin_test else "creem:purchase:"
+        return service.token_hash(prefix + user_id + ":" + token)
+
+    def create_checkout(self, body, request, *, admin_test=False):
+        resumed = self.resume_checkout(body, request, admin_test=admin_test)
         if resumed is not None:
             return resumed
         with service.transaction(self.factory) as db:
-            user = self.identity.current_user(db, request, required=True)
-            if not self.settings.configured:
+            user = self.checkout_user(db, request, admin_test)
+            if not self.checkout_configured(admin_test):
                 raise HTTPException(503, "购买暂未开放，请稍后再来。")
-            product = self.settings.product(body.kind)
+            product = (
+                self.settings.admin_test_product_id
+                if admin_test
+                else self.settings.product(body.kind)
+            )
             if body.price_id != product:
                 raise HTTPException(409, "方案已更新，请刷新价格后重试。")
             self.identity.rate_limit(db, "checkout:" + user.id, limit=20, seconds=3600)
             # All requests for this account serialize before testing pending subscriptions.
             lock_token(db, "creem-user:" + user.id)
-            oid = service.token_hash(
-                "creem:purchase:" + user.id + ":" + body.request_token
-            )
+            oid = self.purchase_id(user.id, body.request_token, admin_test)
             lock_token(db, "creem-order:" + oid)
             order = db.get(BillingPurchase, oid)
             if order:
-                if order.kind != body.kind or order.price_id != product:
+                if (
+                    order.kind != body.kind
+                    or order.price_id != product
+                    or order.is_admin_test != admin_test
+                ):
                     raise HTTPException(409, "订单商品不可更换")
                 if order.status == "COMPLETED" or (
                     order.status == "READY" and order.checkout_url
@@ -302,12 +359,17 @@ class CreemBilling:
                         kind=body.kind,
                         provider="creem",
                         price_id=product,
+                        is_admin_test=admin_test,
                     )
                 )
             uid, email = user.id, user.email
         # No database transaction remains open while calling the provider.
         try:
-            self.validate_product(self.call("GET", "/products/" + product), body.kind)
+            self.validate_product(
+                self.call("GET", "/products/" + product),
+                body.kind,
+                admin_test=admin_test,
+            )
         except HTTPException:
             with service.transaction(self.factory) as db:
                 db.get(BillingPurchase, oid).status = "FAILED"
@@ -321,7 +383,11 @@ class CreemBilling:
                     "units": 1,
                     "request_id": oid,
                     "success_url": self.settings.site_url.rstrip("/")
-                    + "/me?purchase="
+                    + (
+                        "/admin/payment-test?purchase="
+                        if admin_test
+                        else "/me?purchase="
+                    )
                     + oid,
                     "metadata": {"purchase_id": oid, "user_id": uid},
                     **({"customer": {"email": email}} if email else {}),
@@ -352,22 +418,28 @@ class CreemBilling:
                 order.status = "READY"
             return self.checkout_view(order)
 
-    def resume_checkout(self, body, request):
+    def resume_checkout(self, body, request, *, admin_test=False):
         """Reuse pending checkouts; only a confirmed expiry permits replacement."""
-        if not self.settings.configured:
-            return None
         with service.transaction(self.factory) as db:
-            user = self.identity.current_user(db, request, required=True)
-            oid = service.token_hash(
-                "creem:purchase:" + user.id + ":" + body.request_token
-            )
+            user = self.checkout_user(db, request, admin_test)
+            if not self.checkout_configured(admin_test):
+                return None
+            oid = self.purchase_id(user.id, body.request_token, admin_test)
             order = db.get(BillingPurchase, oid)
             if not order or order.status != "READY" or not order.checkout_url:
                 return None
-            if order.kind != body.kind or order.price_id != body.price_id:
+            if (
+                order.kind != body.kind
+                or order.price_id != body.price_id
+                or order.is_admin_test != admin_test
+            ):
                 raise HTTPException(409, "订单商品不可更换")
             self.identity.rate_limit(db, "checkout:" + user.id, limit=20, seconds=3600)
             cid = order.transaction_id
+        if admin_test:
+            self.validate_product(
+                self.call("GET", "/products/" + order.price_id), "pack", admin_test=True
+            )
         current = self.call("GET", "/checkouts", params={"checkout_id": cid})
         if (
             current.get("id") != cid
@@ -472,6 +544,19 @@ class CreemBilling:
         if kind == "checkout.completed":
             cid = external_id(data["id"])
             receipt = data["order"]
+            if order.is_admin_test and (
+                type(receipt.get("amount")) is not int
+                or receipt["amount"] != 0
+                or receipt.get("currency") != "USD"
+                or (
+                    "amount_paid" in receipt
+                    and (
+                        type(receipt["amount_paid"]) is not int
+                        or receipt["amount_paid"] != 0
+                    )
+                )
+            ):
+                raise HTTPException(400, "测试订单必须为 USD 0")
             if (
                 data.get("status") != "completed"
                 or receipt.get("status") != "paid"
@@ -673,6 +758,8 @@ class CreemBilling:
                 order = db.get(BillingPurchase, purchase_id)
                 if not order or order.user_id != user.id:
                     raise HTTPException(404, "订单不存在")
+                if order.is_admin_test and not self.identity.is_admin(user):
+                    raise HTTPException(403, "仅管理员可以使用此功能")
                 sub = (
                     db.get(BillingSubscription, order.subscription_id)
                     if order.subscription_id
@@ -689,6 +776,8 @@ class CreemBilling:
                 )
                 return {
                     "kind": order.kind,
+                    "is_admin_test": order.is_admin_test,
+                    "price_id": order.price_id,
                     "fulfilled": fulfilled,
                     "status": order.status,
                 }
@@ -696,6 +785,31 @@ class CreemBilling:
         @router.post("/api/billing/checkout")
         def checkout(body: CheckoutInput, request: Request):
             return self.create_checkout(body, request)
+
+        @router.get("/api/admin/payment-test")
+        def admin_test_config(request: Request):
+            with service.transaction(self.factory) as db:
+                self.checkout_user(db, request, True)
+            return {
+                "enabled": self.settings.admin_test_configured,
+                "environment": self.settings.environment,
+                "product_id": self.settings.admin_test_product_id
+                if self.settings.admin_test_configured
+                else None,
+            }
+
+        @router.post("/api/admin/payment-test/checkout")
+        def admin_test_checkout(body: AdminTestInput, request: Request):
+            with service.transaction(self.factory) as db:
+                self.checkout_user(db, request, True)
+            if not self.settings.admin_test_configured:
+                raise HTTPException(503, "测试入口尚未配置")
+            checkout = CheckoutInput(
+                kind="pack",
+                price_id=self.settings.admin_test_product_id,
+                request_token=body.request_token,
+            )
+            return self.create_checkout(checkout, request, admin_test=True)
 
         @router.post("/api/billing/subscription/cancel")
         def cancel(request: Request):

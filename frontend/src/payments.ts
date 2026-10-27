@@ -56,7 +56,11 @@ export async function openCheckout(
     order.price_id !== config.price_ids[kind]
   )
     throw new Error("Payment settings changed. Please reload.");
-  const target = new URL(order.checkout_url || "");
+  openCreemCheckout(order.checkout_url || "");
+}
+
+export function openCreemCheckout(url: string) {
+  const target = new URL(url);
   if (
     target.protocol !== "https:" ||
     target.username ||
