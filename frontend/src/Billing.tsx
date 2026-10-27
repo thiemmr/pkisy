@@ -511,7 +511,6 @@ export function PricingCards({
 }) {
   const t = useBillingText();
   const pt = usePriceText();
-  const { language } = useLanguage();
   const { user, billing, refresh } = useAccount();
   const location = useLocation();
   const navigate = useNavigate();
@@ -733,19 +732,6 @@ export function PricingCards({
           </article>
         ))}
       </div>
-      {config?.provider === "creem" && (
-        <p className="pricing-provider-note">
-          {
-            {
-              "zh-CN":
-                "价格以美元显示，适用税费与最终金额以 Creem 结账页为准。",
-              en: "Prices are in USD. Applicable taxes and the final total are shown at Creem checkout.",
-              ja: "価格は米ドルです。適用税と最終金額は Creem の決済画面に表示されます。",
-              ko: "가격은 USD 기준입니다. 세금과 최종 금액은 Creem 결제 화면에 표시됩니다.",
-            }[language]
-          }
-        </p>
-      )}
       {error && (
         <p role="alert" className="error-note">
           {error}

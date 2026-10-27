@@ -91,7 +91,6 @@ for (const kind of ["pack", "plus"]) {
     );
     await page.goto("/price");
     await expect(page.locator('[data-price-source="creem"]')).toHaveCount(2);
-    await expect(page.locator(".pricing-provider-note")).toContainText("USD");
     await page
       .getByRole("button", {
         name: kind === "pack" ? "Get 10 Games" : "Get Plus",
