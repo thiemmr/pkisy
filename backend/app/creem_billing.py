@@ -302,6 +302,32 @@ class CreemBilling:
         prefix = "creem:admin-test:" if admin_test else "creem:purchase:"
         return service.token_hash(prefix + user_id + ":" + token)
 
+    @staticmethod
+    def pending_plus(user_id):
+        # checkout.completed can precede subscription.paid. Keep that checkout
+        # discoverable until subscription payment has been confirmed, too.
+        return (
+            select(BillingPurchase)
+            .outerjoin(
+                BillingSubscription,
+                BillingPurchase.subscription_id == BillingSubscription.id,
+            )
+            .where(
+                BillingPurchase.user_id == user_id,
+                BillingPurchase.kind == "plus",
+                or_(
+                    BillingPurchase.status.in_(["CREATING", "READY"]),
+                    (BillingPurchase.status == "COMPLETED")
+                    & or_(
+                        BillingSubscription.status == "pending",
+                        (BillingSubscription.status == "active")
+                        & (BillingSubscription.period_end == 0),
+                    ),
+                ),
+            )
+            .order_by(BillingPurchase.created_at, BillingPurchase.id)
+        )
+
     def create_checkout(self, body, request, *, admin_test=False):
         resumed = self.resume_checkout(body, request, admin_test=admin_test)
         if resumed is not None:
@@ -340,15 +366,12 @@ class CreemBilling:
                 if billing.active_subscription(db, user):
                     raise HTTPException(409, "Plus 已生效，无需重复订阅。")
                 pending = db.scalar(
-                    select(BillingPurchase).where(
-                        BillingPurchase.user_id == user.id,
-                        BillingPurchase.kind == "plus",
-                        BillingPurchase.status.in_(["CREATING", "READY"]),
-                        BillingPurchase.id != oid,
-                    )
+                    self.pending_plus(user.id).where(BillingPurchase.id != oid)
                 )
                 if pending:
-                    raise HTTPException(409, "已有 Plus 订单，请完成原订单或联系支持。")
+                    # Another request reserved an order since resume_checkout.
+                    # A retry will discover it; never create a second subscription.
+                    raise HTTPException(409, "Plus 订单正在确认，请稍后重试。")
             if order:
                 order.status = "CREATING"
             else:
@@ -426,14 +449,37 @@ class CreemBilling:
                 return None
             oid = self.purchase_id(user.id, body.request_token, admin_test)
             order = db.get(BillingPurchase, oid)
-            if not order or order.status != "READY" or not order.checkout_url:
+            if body.kind == "plus" and not admin_test:
+                if body.price_id != self.settings.plus_product_id:
+                    raise HTTPException(409, "方案已更新，请刷新价格后重试。")
+                lock_token(db, "creem-user:" + user.id)
+                # Preserve completed-request idempotency; otherwise an active
+                # subscription must not be sent back to an unpaid checkout.
+                if (
+                    not order or order.status != "COMPLETED"
+                ) and billing.active_subscription(db, user):
+                    raise HTTPException(409, "Plus 已生效，无需重复订阅。")
+                if not order or order.status == "FAILED":
+                    order = db.scalar(self.pending_plus(user.id))
+                    if order:
+                        oid = order.id
+                        if order.provider != "creem":
+                            raise HTTPException(
+                                409, "已有其他支付平台的 Plus 订单，请联系支持确认。"
+                            )
+            if not order:
                 return None
             if (
                 order.kind != body.kind
                 or order.price_id != body.price_id
                 or order.is_admin_test != admin_test
+                or order.provider != "creem"
             ):
                 raise HTTPException(409, "订单商品不可更换")
+            if order.status == "COMPLETED":
+                return self.checkout_view(order)
+            if order.status != "READY" or not order.checkout_url:
+                return None
             self.identity.rate_limit(db, "checkout:" + user.id, limit=20, seconds=3600)
             cid = order.transaction_id
         if admin_test:
@@ -452,6 +498,8 @@ class CreemBilling:
             order = db.get(BillingPurchase, oid)
             if order.status == "COMPLETED":
                 return self.checkout_view(order)
+            if order.transaction_id != cid:
+                raise HTTPException(409, "订单状态已更新，请重试。")
             if current.get("status") == "expired" and order.transaction_id == cid:
                 order.status = "FAILED"
                 order.transaction_id = order.checkout_url = None

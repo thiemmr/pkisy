@@ -191,6 +191,44 @@ test("missing credentials show disabled purchasing and usable page", async ({
   await expect(page.locator(".price-page")).toBeVisible();
 });
 
+test("Plus reopens a recovered checkout after losing its browser token", async ({
+  page,
+}) => {
+  await mock(page);
+  const tokens: string[] = [];
+  await page.route("**/api/billing/checkout", (route) => {
+    const body = route.request().postDataJSON();
+    expect(body.kind).toBe("plus");
+    tokens.push(body.request_token);
+    return route.fulfill({
+      json: {
+        provider: "creem",
+        completed: false,
+        purchase_id: "original_plus_order",
+        price_id: "prod_plus",
+        transaction_id: "ch_existing",
+        checkout_url: "https://www.creem.io/checkout/ch_existing",
+      },
+    });
+  });
+  await page.route("https://www.creem.io/checkout/ch_existing", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: "Unpaid checkout",
+    }),
+  );
+  await page.goto("/price");
+  await page.getByRole("button", { name: "Get Plus", exact: true }).click();
+  await expect(page).toHaveURL("https://www.creem.io/checkout/ch_existing");
+  // Returning with no session token simulates a new tab/browser session.
+  await page.goto("/price");
+  await page.evaluate(() => sessionStorage.clear());
+  await page.getByRole("button", { name: "Get Plus", exact: true }).click();
+  await expect(page).toHaveURL("https://www.creem.io/checkout/ch_existing");
+  expect(tokens).toHaveLength(2);
+  expect(tokens[0]).not.toBe(tokens[1]);
+});
+
 test("provider reports paid checkout but app still waits for signed fulfillment", async ({
   page,
 }) => {

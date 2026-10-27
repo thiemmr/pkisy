@@ -65,6 +65,8 @@ https://www.piksy.party/api/billing/creem/webhook
 
 后端生成固定商品、数量为 1 的 checkout，写入账号与本地订单关联，然后把 Creem 返回的 HTTPS 收银台地址交给浏览器。付款后返回 `/me?purchase=本地订单ID`；该页面只查询已登录账号自己的订单。地址里的 checkout_id、signature 和其他参数不授予权益。
 
+Plus 未付款时再次点击购买，会按当前登录账号找回原待付款订单，并向 Creem 查询状态后继续原收银台。关闭标签页、清除 sessionStorage 或换设备造成请求 token 变化，也不会创建第二份订阅。只有 Creem 明确返回 expired 才释放旧订单并允许重新下单；查询失败或创建结果不明时保留订单防止重复付款。Creem 已完成结账但 Webhook 尚未到账时，进入本站订单确认页等待同步；checkout.completed 已到而 subscription.paid 未到时也复用原订单。历史其他支付平台的待处理订单仍需核对，不会自动转为 Creem 订单。此修复部署后可直接找回已有 Creem 待付款订单，无需删除数据库记录或修改环境配置。
+
 游戏包只在签名正确、环境/商品/数量/账号/checkout 匹配且订单已 paid 的 `checkout.completed` 后增加 10 次。Plus 的已付费截止日期只由 `subscription.paid` 更新；`subscription.active` 和结账返回都不能凭空延长权益。事件去重与发放处于同一事务；不同事件 ID 重复报告同一 checkout 也不会重复增加额度。周期末取消保持已付费权益，真正 canceled/expired/paused 后停用，past_due 不延长未支付周期。乱序通知不会覆盖较新的订阅状态。
 
 超时后未知结果的 checkout 保留 CREATING，避免再次发起收费；之后可用签名通知恢复关联。若无通知，须在 Creem 后台核对并重放真实事件，不要直接清除记录重买。已有可用 checkout 会复用，只有平台明确返回 expired 后才会替换。订阅通知先到但尚无订单关联时返回 409，等待平台重试。
