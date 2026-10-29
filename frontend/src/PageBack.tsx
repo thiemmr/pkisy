@@ -1,4 +1,5 @@
 import { ArrowLeft } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, type To } from "react-router-dom";
 import { useT } from "./i18n";
 
@@ -16,7 +17,10 @@ export function PageBack({
   const navigate = useNavigate();
   const t = useT();
   // Router history survives refresh; a direct visit starts at index zero.
-  const canGoBack = window.history.state?.idx > 0;
+  const [canGoBack, setCanGoBack] = useState(false);
+  useEffect(() => {
+    setCanGoBack(window.history.state?.idx > 0);
+  });
   return (
     <Link
       className={className}

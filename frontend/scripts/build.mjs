@@ -71,7 +71,7 @@ if (!catalogOnly) {
         emptyOutDir: true,
       },
     });
-    const { renderHome } = await import(
+    const { renderHome, blogTemplates } = await import(
       pathToFileURL(resolve(".prerender/entry-server.js"))
     );
     const markup = renderHome();
@@ -94,6 +94,40 @@ if (!catalogOnly) {
         `<div id="root" data-prerendered="home">${markup}</div>`,
       );
     writeFileSync("dist/home.html", html);
+    const defaultTitle = template.match(/<title>(.*?)<\/title>/s)[1];
+    const defaultDescription = template.match(
+      /name="description"\s+content="([^"]*)"/s,
+    )[1];
+    // No database or live service at build time. Export component markup once;
+    // FastAPI fills escaped public data on each request, without Node at runtime.
+    const blog = blogTemplates();
+    const blogShell = template
+      .replace(/<title>.*?<\/title>/s, "<title>__PIKSY_META_TITLE__</title>")
+      .replace(
+        /(<meta\s+name="description"\s+content=")[^"]*("\s*\/?>)/s,
+        "$1__PIKSY_META_DESCRIPTION__$2",
+      )
+      .replace("</head>", "__PIKSY_META__</head>")
+      .replace(
+        '<div id="root"></div>',
+        '<div id="root" data-prerendered="blog">__PIKSY_MARKUP__</div><script type="application/json" id="blog-data">__PIKSY_DATA__</script>',
+      );
+    if (
+      !blogShell.includes("__PIKSY_META_DESCRIPTION__") ||
+      !blog.index.includes("__PIKSY_CARDS__") ||
+      !blog.articles.yellow.includes("__PIKSY_SECTIONS__")
+    )
+      throw new Error("Invalid blog render templates");
+    writeFileSync(
+      "dist/blog-templates.json",
+      JSON.stringify({
+        ...blog,
+        shell: blogShell,
+        siteUrl,
+        defaultTitle,
+        defaultDescription,
+      }),
+    );
     writeFileSync(
       "dist/sitemap.xml",
       '<?xml version="1.0" encoding="UTF-8"?>\n' +

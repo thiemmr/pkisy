@@ -42,7 +42,14 @@ class PublishInput(StrictModel):
 
 
 def serialize(post):
-    return {**post.content, "created_at": as_utc(post.created_at)}
+    return {**post.content, "slug": post.slug, "created_at": as_utc(post.created_at)}
+
+
+def published_posts(db):
+    # This table contains published articles only. Editor drafts stay client-side.
+    return [serialize(post) for post in db.scalars(
+        select(BlogPost).order_by(BlogPost.created_at.desc(), BlogPost.slug)
+    )]
 
 
 class BlogService(AdminService):
@@ -50,9 +57,7 @@ class BlogService(AdminService):
         router = APIRouter(prefix="/api", tags=["Blog"])
 
         def posts(db):
-            return {"posts": [serialize(post) for post in db.scalars(
-                select(BlogPost).order_by(BlogPost.created_at.desc(), BlogPost.slug)
-            )]}
+            return {"posts": published_posts(db)}
 
         @router.get("/blog/posts")
         def published():

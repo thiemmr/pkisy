@@ -55,7 +55,7 @@ def test_built_home_and_seo_http_responses(client):
     assert robots.headers["content-type"].startswith("text/plain")
     assert "Allow: /" in robots.text
     if urls:
-        assert len(urls) == 1
+        assert len(urls) == 2 + len(client.get("/api/blog/posts").json()["posts"])
         canonical = urls[0].text
         assert f'<link rel="canonical" href="{canonical}"' in head
         assert f"Sitemap: {canonical}sitemap.xml" in robots.text
@@ -68,7 +68,7 @@ def test_built_home_and_seo_http_responses(client):
 
 
 @pytest.mark.parametrize("path", [
-    "/app", "/create", "/blog", "/me", "/admin", "/room/example",
+    "/app", "/create", "/me", "/admin", "/room/example",
     "/play/example", "/result/example", "/share/example",
 ])
 def test_application_routes_keep_original_entry(client, path):

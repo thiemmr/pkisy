@@ -17,7 +17,7 @@ from fastapi import (
 )
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator, model_validator
 from redis.exceptions import RedisError
@@ -45,6 +45,7 @@ from .ai.schemas import (
 from .analysis_jobs import AnalysisJobs, analysis_for
 from .auth import Identity
 from .blog import BlogService
+from .blog_seo import BlogSeo
 from .catalog import game_modes
 from .config import AISettings, RequestSecuritySettings
 from .creem_billing import CreemBilling
@@ -251,6 +252,10 @@ def create_app(
         response = await call_next(request)
         if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"
+        if response.headers.get("content-type", "").startswith("text/html"):
+            path = request.url.path
+            if path not in {"/", "/blog", "/price", "/terms", "/privacy", "/refund"} and not path.startswith("/blog/"):
+                response.headers["X-Robots-Tag"] = "noindex"
         return response
 
     async def emit(room_id, event_type, state, participant_id=None):
@@ -606,10 +611,30 @@ def create_app(
     directory = Path(
         static_dir or Path(__file__).resolve().parents[2] / "frontend" / "dist"
     )
+    blog_seo = BlogSeo(directory, factory)
+
+    @app.get("/blog", include_in_schema=False)
+    def blog_index():
+        return blog_seo.page()
+
+    @app.get("/blog/{slug}", include_in_schema=False)
+    def blog_article(slug: str):
+        return blog_seo.page(slug)
+
+    @app.get("/blog/", include_in_schema=False)
+    def blog_index_slash():
+        return RedirectResponse("/blog", status_code=308)
+
+    @app.get("/blog/{slug}/", include_in_schema=False)
+    def blog_article_slash(slug: str):
+        from urllib.parse import quote
+        return RedirectResponse("/blog/" + quote(slug, safe=""), status_code=308)
 
     # These must never fall through to the SPA, including before a first build.
     @app.get("/sitemap.xml", include_in_schema=False)
     def sitemap():
+        if blog_seo.templates is not None:
+            return blog_seo.sitemap()
         file = directory / "sitemap.xml"
         if not file.is_file():
             raise HTTPException(404)
@@ -627,6 +652,8 @@ def create_app(
 
         @app.get("/{path:path}", include_in_schema=False)
         def frontend(path: str):
+            if path.startswith("blog/"):
+                raise HTTPException(404, headers={"X-Robots-Tag": "noindex"})
             if path.startswith(("api/", "ws/")):
                 raise HTTPException(404)
             if not path:

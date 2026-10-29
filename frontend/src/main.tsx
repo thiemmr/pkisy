@@ -3,18 +3,37 @@ import { createRoot, hydrateRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { RootProviders } from "./RootProviders";
+import { BlogData } from "./BlogData";
+import type { BlogPost } from "./blogContent";
 import "./account.css";
 import "./styles.css";
 import "./designer.css";
 import "./analysis.css";
 
 const root = document.getElementById("root")!;
-const prerendered = root.dataset.prerendered === "home";
+const prerendered = ["home", "blog"].includes(root.dataset.prerendered || "");
+const blogScript = document.getElementById("blog-data");
+const blogPayload = blogScript
+  ? JSON.parse(blogScript.textContent || "{}")
+  : undefined;
+const posts: BlogPost[] | undefined = blogPayload?.posts;
+if (blogPayload) {
+  document.title = blogPayload.defaultTitle;
+  const description = document.querySelector<HTMLMetaElement>(
+    'meta[name="description"]',
+  );
+  if (description) description.content = blogPayload.defaultDescription;
+}
+// Server head tags are owned by React effects after boot; avoid duplicate canonicals
+// and keep blog metadata from leaking into subsequent application routes.
+document.querySelectorAll("[data-blog-seo]").forEach((node) => node.remove());
 const app = (
   <React.StrictMode>
     <BrowserRouter>
       <RootProviders prerendered={prerendered}>
-        <App />
+        <BlogData.Provider value={{ posts }}>
+          <App />
+        </BlogData.Provider>
       </RootProviders>
     </BrowserRouter>
   </React.StrictMode>

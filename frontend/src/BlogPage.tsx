@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
@@ -12,9 +12,11 @@ import { PageBack } from "./PageBack";
 import { blogUi, useBlogText, type BlogPost } from "./blogContent";
 import { api, messageOf } from "./api";
 import { useAdminText } from "./adminContent";
+import { BlogData } from "./BlogData";
 import "./blog.css";
+declare const __PUBLIC_SITE_URL__: string;
 
-function BlogCard({ post }: { post: BlogPost }) {
+export function BlogCard({ post }: { post: BlogPost }) {
   const t = useBlogText();
   const Icon = { yellow: Sparkles, pink: Users, blue: MessageCircle }[
     post.theme
@@ -54,16 +56,17 @@ function BlogCta() {
 }
 
 export function BlogPage({ detail = false }: { detail?: boolean }) {
+  const initial = useContext(BlogData);
   const { slug } = useParams();
   const t = useBlogText();
   const at = useAdminText();
-  const [blogPosts, setPosts] = useState<BlogPost[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [blogPosts, setPosts] = useState<BlogPost[]>(initial.posts ?? []);
+  const [loading, setLoading] = useState(!initial.posts);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
   useEffect(() => {
     let active = true;
-    setLoading(true);
+    if (!initial.posts) setLoading(true);
     setError("");
     void api<{ posts: BlogPost[] }>("/blog/posts")
       .then((data) => {
@@ -83,15 +86,35 @@ export function BlogPage({ detail = false }: { detail?: boolean }) {
     ? blogPosts.find((entry) => entry.slug === slug)
     : undefined;
   const title = detail ? t(post?.title ?? blogUi.missing) : t(blogUi.label);
+  const description = post ? t(post.description) : t(blogUi.intro);
   useEffect(() => {
     const previous = document.title;
+    const meta = document.querySelector<HTMLMetaElement>(
+      'meta[name="description"]',
+    );
+    const previousDescription = meta?.content ?? "";
     document.title = `${title} | Piksy`;
+    if (meta) meta.content = description;
+    const canonical = document.createElement("link");
+    canonical.rel = "canonical";
+    if (__PUBLIC_SITE_URL__ && (!detail || post)) {
+      canonical.href = `${__PUBLIC_SITE_URL__}/blog${detail ? `/${slug}` : ""}`;
+      document.head.append(canonical);
+    }
+    const robots = document.createElement("meta");
+    robots.name = "robots";
+    robots.content = "noindex";
+    if (!__PUBLIC_SITE_URL__ || (detail && !post && !loading))
+      document.head.append(robots);
     return () => {
       document.title = previous;
+      if (meta) meta.content = previousDescription;
+      canonical.remove();
+      robots.remove();
     };
-  }, [title]);
+  }, [title, description, slug, detail, !!post, loading]);
   if (loading) return <div className="loading-state">{at("处理中")}</div>;
-  if (error)
+  if (error && (!initial.posts || (detail && !post)))
     return (
       <div className="blog-page">
         <PageBack fallbackTo="/blog" />
@@ -118,6 +141,7 @@ export function BlogPage({ detail = false }: { detail?: boolean }) {
   }
   return (
     <div className="blog-page">
+      {error && <p role="alert">{error}</p>}
       <PageBack
         fallbackTo={detail ? "/blog" : "/"}
         fallbackLabel={detail ? t(blogUi.back) : undefined}
@@ -133,18 +157,14 @@ export function BlogPage({ detail = false }: { detail?: boolean }) {
               <p>{t(post.description)}</p>
             </header>
             <div className="blog-prose">
-              {post.sections.map((section, index) => (
-                <section key={index}>
-                  {t(section.title) && <h2>{t(section.title)}</h2>}
-                  <p>{t(section.body)}</p>
-                </section>
-              ))}
-              {post.example && (
-                <aside className="blog-example">
-                  <h2>{t(blogUi.example)}</h2>
-                  <blockquote>{t(post.example)}</blockquote>
-                </aside>
-              )}
+              {initial.template
+                ? "__PIKSY_SECTIONS__"
+                : post.sections.map((section, index) => (
+                    <BlogSection key={index} section={section} />
+                  ))}
+              {initial.template
+                ? "__PIKSY_EXAMPLE__"
+                : post.example && <BlogExample copy={post.example} />}
             </div>
           </article>
           <BlogCta />
@@ -153,11 +173,11 @@ export function BlogPage({ detail = false }: { detail?: boolean }) {
               {t(blogUi.more)}
             </h2>
             <div className="blog-grid blog-related">
-              {blogPosts
-                .filter((entry) => entry.slug !== post.slug)
-                .map((entry) => (
-                  <BlogCard key={entry.slug} post={entry} />
-                ))}
+              {initial.template
+                ? "__PIKSY_CARDS__"
+                : blogPosts
+                    .filter((entry) => entry.slug !== post.slug)
+                    .map((entry) => <BlogCard key={entry.slug} post={entry} />)}
             </div>
           </section>
         </>
@@ -179,14 +199,44 @@ export function BlogPage({ detail = false }: { detail?: boolean }) {
             </div>
           </section>
           <div className="blog-grid">
-            {blogPosts.map((entry) => (
-              <BlogCard key={entry.slug} post={entry} />
-            ))}
+            {initial.template
+              ? "__PIKSY_CARDS__"
+              : blogPosts.map((entry) => (
+                  <BlogCard key={entry.slug} post={entry} />
+                ))}
           </div>
           {!blogPosts.length && <p>{at("暂无博客")}</p>}
           <BlogCta />
         </>
       )}
     </div>
+  );
+}
+
+export function BlogSection({
+  section,
+}: {
+  section: BlogPost["sections"][number];
+}) {
+  const t = useBlogText();
+  return (
+    <section>
+      {t(section.title) && <h2>{t(section.title)}</h2>}
+      <p>{t(section.body)}</p>
+    </section>
+  );
+}
+
+export function BlogExample({
+  copy,
+}: {
+  copy: NonNullable<BlogPost["example"]>;
+}) {
+  const t = useBlogText();
+  return (
+    <aside className="blog-example">
+      <h2>{t(blogUi.example)}</h2>
+      <blockquote>{t(copy)}</blockquote>
+    </aside>
   );
 }
