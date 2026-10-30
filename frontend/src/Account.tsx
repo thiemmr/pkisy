@@ -97,8 +97,9 @@ function savedGuestCredentials() {
   }
 }
 async function bootstrapAccount() {
-  await api<AuthState>("/auth/me"); // Establish the stable Guest Cookie first.
+  const initial = await api<AuthState>("/auth/me"); // Establish the Guest Cookie first.
   const credentials = savedGuestCredentials();
+  if (!credentials.length) return initial;
   for (let i = 0; i < credentials.length; i += 20) {
     const imported = await api<{ imported: string[] }>(
       "/auth/import-guest",

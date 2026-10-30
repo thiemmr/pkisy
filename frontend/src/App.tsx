@@ -1,4 +1,11 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import {
   ArrowRight,
   Check,
@@ -51,7 +58,9 @@ import { PageBack } from "./PageBack";
 import { BlogPage } from "./BlogPage";
 import { blogUi, useBlogText } from "./blogContent";
 import { usePlatformText } from "./platformContent";
-import { PricingFaqPage } from "./PricingFaq";
+const PricingFaqPage = lazy(() =>
+  import("./PricingFaq").then((module) => ({ default: module.PricingFaqPage })),
+);
 import { LegalLinks, LegalPage } from "./LegalPages";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "./support";
 import { AccountEntry, LoginModal, SaveResult, useAccount } from "./Account";
@@ -62,13 +71,33 @@ import {
   useBillingText,
   quotaMessage,
 } from "./Billing";
-import { MePage } from "./MyGames";
-import { TrashPage } from "./TrashPage";
-import { AdminLayout } from "./AdminLayout";
-import { AdminAnalyticsPage } from "./AdminAnalyticsPage";
-import { AdminPage } from "./AdminPage";
-import { AdminPaymentTestPage } from "./AdminPaymentTestPage";
-import { AdminBlogPage } from "./AdminBlogPage";
+const MePage = lazy(() =>
+  import("./MyGames").then((module) => ({ default: module.MePage })),
+);
+const TrashPage = lazy(() =>
+  import("./TrashPage").then((module) => ({ default: module.TrashPage })),
+);
+const AdminLayout = lazy(() =>
+  import("./AdminLayout").then((module) => ({ default: module.AdminLayout })),
+);
+const AdminAnalyticsPage = lazy(() =>
+  import("./AdminAnalyticsPage").then((module) => ({
+    default: module.AdminAnalyticsPage,
+  })),
+);
+const AdminPage = lazy(() =>
+  import("./AdminPage").then((module) => ({ default: module.AdminPage })),
+);
+const AdminPaymentTestPage = lazy(() =>
+  import("./AdminPaymentTestPage").then((module) => ({
+    default: module.AdminPaymentTestPage,
+  })),
+);
+const AdminBlogPage = lazy(() =>
+  import("./AdminBlogPage").then((module) => ({
+    default: module.AdminBlogPage,
+  })),
+);
 import {
   GameBack,
   GameNavigationScroll,
@@ -1083,124 +1112,132 @@ export default function App() {
   return (
     <>
       <GameNavigationScroll />
-      <Routes location={pageLocation}>
-        <Route
-          path="/"
-          element={
-            <Layout platform>
-              <LandingPage />
-            </Layout>
-          }
-        />
-        <Route path="/app" element={<Home />} />
-        <Route
-          path="/blog"
-          element={
-            <Layout platform>
-              <BlogPage />
-            </Layout>
-          }
-        />
-        <Route
-          path="/blog/:slug"
-          element={
-            <Layout platform>
-              <BlogPage detail />
-            </Layout>
-          }
-        />
-        <Route
-          path="/admin"
-          element={
-            <Layout>
-              <AdminLayout />
-            </Layout>
-          }
-        >
-          <Route index element={<Navigate to="/admin/analytics" replace />} />
-          <Route path="analytics" element={<AdminAnalyticsPage />} />
-          <Route path="grants" element={<AdminPage />} />
-          <Route path="payment-test" element={<AdminPaymentTestPage />} />
-          <Route path="blog" element={<AdminBlogPage />} />
-        </Route>
-        <Route
-          path="/price"
-          element={
-            <Layout platform>
-              <PricePage />
-            </Layout>
-          }
-        />
-        <Route
-          path="/faq"
-          element={
-            <Layout platform>
-              <PricingFaqPage />
-            </Layout>
-          }
-        />
-        {(["terms", "privacy", "refund"] as const).map((policy) => (
+      <Suspense
+        fallback={
+          <div className="loading-state">
+            <LoaderCircle aria-label="Loading" />
+          </div>
+        }
+      >
+        <Routes location={pageLocation}>
           <Route
-            key={policy}
-            path={`/${policy}`}
+            path="/"
             element={
               <Layout platform>
-                <LegalPage policy={policy} />
+                <LandingPage />
               </Layout>
             }
           />
-        ))}
-        <Route
-          path="/me"
-          element={
-            <Layout>
-              <MePage />
-            </Layout>
-          }
-        />
-        <Route path="/create" element={<Create />} />
-        <Route
-          path="/me/trash"
-          element={
-            <Layout>
-              <TrashPage />
-            </Layout>
-          }
-        />
-        <Route
-          path="/create/generating"
-          element={
-            <Layout>
-              <GeneratingPage />
-            </Layout>
-          }
-        />
-        <Route
-          path="/create/preview"
-          element={
-            <Layout>
-              <PreviewPage />
-            </Layout>
-          }
-        />
-        <Route path="/room/:roomId" element={<RoomPage />} />
-        <Route path="/play/:roomId" element={<RoomPage playing />} />
-        <Route path="/result/:roomId" element={<ResultsPage />} />
-        <Route path="/share/:roomId" element={<ResultsPage publicView />} />
-        <Route
-          path="*"
-          element={
-            <Layout>
-              <div className="narrow-page">
-                <h1>{t("这里还没有故事")}</h1>
-                <Link className="button primary" to="/">
-                  {t("回到首页")} <ArrowRight size={18} />
-                </Link>
-              </div>
-            </Layout>
-          }
-        />
-      </Routes>
+          <Route path="/app" element={<Home />} />
+          <Route
+            path="/blog"
+            element={
+              <Layout platform>
+                <BlogPage />
+              </Layout>
+            }
+          />
+          <Route
+            path="/blog/:slug"
+            element={
+              <Layout platform>
+                <BlogPage detail />
+              </Layout>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <Layout>
+                <AdminLayout />
+              </Layout>
+            }
+          >
+            <Route index element={<Navigate to="/admin/analytics" replace />} />
+            <Route path="analytics" element={<AdminAnalyticsPage />} />
+            <Route path="grants" element={<AdminPage />} />
+            <Route path="payment-test" element={<AdminPaymentTestPage />} />
+            <Route path="blog" element={<AdminBlogPage />} />
+          </Route>
+          <Route
+            path="/price"
+            element={
+              <Layout platform>
+                <PricePage />
+              </Layout>
+            }
+          />
+          <Route
+            path="/faq"
+            element={
+              <Layout platform>
+                <PricingFaqPage />
+              </Layout>
+            }
+          />
+          {(["terms", "privacy", "refund"] as const).map((policy) => (
+            <Route
+              key={policy}
+              path={`/${policy}`}
+              element={
+                <Layout platform>
+                  <LegalPage policy={policy} />
+                </Layout>
+              }
+            />
+          ))}
+          <Route
+            path="/me"
+            element={
+              <Layout>
+                <MePage />
+              </Layout>
+            }
+          />
+          <Route path="/create" element={<Create />} />
+          <Route
+            path="/me/trash"
+            element={
+              <Layout>
+                <TrashPage />
+              </Layout>
+            }
+          />
+          <Route
+            path="/create/generating"
+            element={
+              <Layout>
+                <GeneratingPage />
+              </Layout>
+            }
+          />
+          <Route
+            path="/create/preview"
+            element={
+              <Layout>
+                <PreviewPage />
+              </Layout>
+            }
+          />
+          <Route path="/room/:roomId" element={<RoomPage />} />
+          <Route path="/play/:roomId" element={<RoomPage playing />} />
+          <Route path="/result/:roomId" element={<ResultsPage />} />
+          <Route path="/share/:roomId" element={<ResultsPage publicView />} />
+          <Route
+            path="*"
+            element={
+              <Layout>
+                <div className="narrow-page">
+                  <h1>{t("这里还没有故事")}</h1>
+                  <Link className="button primary" to="/">
+                    {t("回到首页")} <ArrowRight size={18} />
+                  </Link>
+                </div>
+              </Layout>
+            }
+          />
+        </Routes>
+      </Suspense>
       {loginOpen && <LoginModal />}
     </>
   );

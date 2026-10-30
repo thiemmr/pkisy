@@ -3,7 +3,7 @@ import { createRoot, hydrateRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { RootProviders } from "./RootProviders";
-import { BlogData } from "./BlogData";
+import { BlogData, seedBlogPosts } from "./BlogData";
 import type { BlogPost } from "./blogContent";
 import "./account.css";
 import "./styles.css";
@@ -11,12 +11,15 @@ import "./designer.css";
 import "./analysis.css";
 
 const root = document.getElementById("root")!;
-const prerendered = ["home", "blog"].includes(root.dataset.prerendered || "");
+const prerendered = ["home", "blog", "price"].includes(
+  root.dataset.prerendered || "",
+);
 const blogScript = document.getElementById("blog-data");
 const blogPayload = blogScript
   ? JSON.parse(blogScript.textContent || "{}")
   : undefined;
 const posts: BlogPost[] | undefined = blogPayload?.posts;
+if (posts) seedBlogPosts(posts);
 if (blogPayload) {
   document.title = blogPayload.defaultTitle;
   const description = document.querySelector<HTMLMetaElement>(

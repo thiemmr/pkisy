@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { invalidateBlogPosts } from "./BlogData";
 import { Link, useLocation } from "react-router-dom";
 import { BookOpen, Trash2 } from "lucide-react";
 import { useAccount } from "./Account";
@@ -74,6 +75,7 @@ export function AdminBlogPage() {
         ...form,
         slug: attempt.current.slug,
       });
+      invalidateBlogPosts();
       setPosts((previous) => [
         data.post,
         ...previous.filter((post) => post.slug !== data.post.slug),
@@ -97,6 +99,7 @@ export function AdminBlogPage() {
         `/admin/blog/posts/${encodeURIComponent(deleting.slug)}`,
         "DELETE",
       );
+      invalidateBlogPosts();
       setPosts((previous) =>
         previous.filter((post) => post.slug !== deleting.slug),
       );

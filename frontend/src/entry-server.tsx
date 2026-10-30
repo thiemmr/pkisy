@@ -8,10 +8,10 @@ import { BlogCard, BlogSection, BlogExample } from "./BlogPage";
 import { blogUi, type BlogPost } from "./blogContent";
 import { LanguageProvider } from "./i18n";
 
-export function renderHome() {
+export function renderHome(location = "/") {
   return renderToString(
     <React.StrictMode>
-      <StaticRouter location="/">
+      <StaticRouter location={location}>
         <RootProviders prerendered>
           <BlogData.Provider value={{}}>
             <App />

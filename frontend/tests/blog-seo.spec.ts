@@ -87,6 +87,7 @@ test("list hydrates and a failed refresh preserves the published article", async
 }) => {
   const { posts } = await (await request.get("/api/blog/posts")).json();
   const errors: string[] = [];
+  await page.clock.install();
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => {
     const observer = new MutationObserver(() => {
@@ -110,7 +111,8 @@ test("list hydrates and a failed refresh preserves the published article", async
   await page.route("**/api/blog/posts", (route) =>
     route.fulfill({ status: 503, json: { detail: "Refresh unavailable" } }),
   );
-  await page.goto(`/blog/${posts[0].slug}`);
+  await page.clock.fastForward(31_000);
+  await page.locator(`.blog-card h2 a[href="/blog/${posts[0].slug}"]`).click();
   await expect(page.getByRole("alert")).toHaveText("Refresh unavailable");
   await expect(page.locator(".blog-article h1")).toHaveText(posts[0].title[0]);
   expect(errors).toEqual([]);

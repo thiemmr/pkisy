@@ -91,6 +91,21 @@ def test_missing_seo_files_never_fall_back_to_spa(tmp_path):
     assert client.get("/app").text == "SPA"
 
 
+def test_price_is_rendered_without_js_and_assets_are_compressed(client):
+    page = client.get("/price", headers={"Accept-Encoding": "gzip"})
+    assert page.status_code == 200
+    assert 'data-prerendered="price"' in page.text
+    assert "$4.99" in page.text and "$9.99" in page.text
+    assert page.headers["content-encoding"] == "gzip"
+    import re
+    script = re.search(r'src="(/assets/[^\"]+\.js)"', page.text)[1]
+    asset = client.get(script, headers={"Accept-Encoding": "gzip"})
+    assert asset.headers["content-encoding"] == "gzip"
+    assert asset.headers["cache-control"] == "public, max-age=31536000, immutable"
+    assert "set-cookie" not in asset.headers
+    assert client.get("/api/auth/me").headers["cache-control"] == "no-store"
+
+
 def test_offline_export_matches_api_and_built_snapshot(client):
     result = subprocess.run(
         [sys.executable, str(ROOT / "scripts/export_game_modes.py")],

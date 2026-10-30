@@ -1,6 +1,16 @@
 import { test, expect } from "@playwright/test";
 import type { BlogPost } from "../src/blogContent";
 
+test.beforeEach(async ({ page, request }) => {
+  // API fixtures must not be mixed with the real database's prerendered posts.
+  // Actual SSR and hydration are exercised separately in blog-seo.spec.ts.
+  const shell = await (await request.get("/app")).text();
+  await page.route(/\/blog(?:\/[^?]*)?(?:\?.*)?$/, (route) => {
+    if (route.request().resourceType() !== "document") return route.fallback();
+    return route.fulfill({ contentType: "text/html", body: shell });
+  });
+});
+
 for (const width of [390, 1280]) {
   test(`administrator publishes, reads and deletes a story at ${width}px`, async ({
     page,

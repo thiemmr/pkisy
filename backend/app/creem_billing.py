@@ -8,6 +8,7 @@ import os
 import re
 import time
 from dataclasses import dataclass
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from threading import Lock
 from urllib.parse import urlsplit
@@ -267,11 +268,18 @@ class CreemBilling:
             if cached is not None and expires > time.monotonic():
                 return cached
             result = {}
-            for kind in ("pack", "plus"):
+            def fetch_product(kind):
                 product = self.call("GET", "/products/" + self.settings.product(kind))
                 self.validate_product(product, kind)
+                return product
+
+            # Independent read-only lookups share one refresh, including concurrent visitors.
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                products = list(pool.map(fetch_product, ("pack", "plus")))
+            for product in products:
                 result[product["id"]] = f"${product['price'] / 100:.2f}"
-            self._prices_cache = (time.monotonic() + 60, {"prices": result})
+            # Checkout still independently validates the live product before charging.
+            self._prices_cache = (time.monotonic() + 300, {"prices": result})
             return self._prices_cache[1]
 
     def checkout_view(self, order):

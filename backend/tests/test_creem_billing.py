@@ -115,6 +115,30 @@ def purchase(ctx, kind="pack", token=None):
     return order, token, result.json()
 
 
+def test_price_refresh_is_parallel_shared_and_cached(creem, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    _, _, payments, calls, _ = creem
+    original = payments.call
+    both_products = Barrier(2)
+
+    def synchronized(*args, **kwargs):
+        both_products.wait(timeout=5)
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(payments, "call", synchronized)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(lambda _: payments.prices(), range(4)))
+    assert all(result == results[0] for result in results)
+    assert len([r for r in calls if "/products/" in r.url.path]) == 2
+    assert payments._prices_cache[0] > time.monotonic() + 240
+    assert payments.prices() == results[0]
+    payments._prices_cache = (0, None)
+    assert payments.prices() == results[0]
+    assert len([r for r in calls if "/products/" in r.url.path]) == 4
+
+
 def event(ctx, order, kind="checkout.completed", status="active", millis=None):
     meta = {"purchase_id": order.id, "user_id": order.user_id}
     data = {

@@ -19,6 +19,7 @@ from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel, Field, field_validator, model_validator
 from redis.exceptions import RedisError
 from sqlalchemy import select, text
@@ -196,6 +197,7 @@ def create_app(
         await hub.close()
 
     app = FastAPI(title="谁最可能 · MVP", lifespan=lifespan)
+    app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=5)
 
     @app.exception_handler(RequestValidationError)
     async def auth_validation_error(request, exc):
@@ -252,6 +254,9 @@ def create_app(
         response = await call_next(request)
         if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"
+        elif request.url.path.startswith("/assets/") and response.status_code == 200:
+            # Vite asset filenames contain content hashes; HTML stays revalidated.
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         if response.headers.get("content-type", "").startswith("text/html"):
             path = request.url.path
             if path not in {"/", "/blog", "/price", "/terms", "/privacy", "/refund"} and not path.startswith("/blog/"):
@@ -656,6 +661,11 @@ def create_app(
                 raise HTTPException(404, headers={"X-Robots-Tag": "noindex"})
             if path.startswith(("api/", "ws/")):
                 raise HTTPException(404)
+            if path == "price":
+                price = directory / "price.html"
+                if not price.is_file():
+                    raise HTTPException(503, "Price prerender missing; rebuild the frontend")
+                return FileResponse(price, media_type="text/html")
             if not path:
                 home = directory / "home.html"
                 if not home.is_file():

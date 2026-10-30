@@ -4,9 +4,9 @@ import { Link, useParams } from "react-router-dom";
 import { CharacterFace } from "./Avatar";
 import { PageBack } from "./PageBack";
 import { blogUi, useBlogText, type BlogPost } from "./blogContent";
-import { api, messageOf } from "./api";
+import { messageOf } from "./api";
 import { useAdminText } from "./adminContent";
-import { BlogData } from "./BlogData";
+import { BlogData, cachedBlogPosts, loadBlogPosts } from "./BlogData";
 import "./blog.css";
 declare const __PUBLIC_SITE_URL__: string;
 
@@ -46,17 +46,22 @@ export function BlogPage({ detail = false }: { detail?: boolean }) {
   const { slug } = useParams();
   const t = useBlogText();
   const at = useAdminText();
-  const [blogPosts, setPosts] = useState<BlogPost[]>(initial.posts ?? []);
-  const [loading, setLoading] = useState(!initial.posts);
+  const [blogPosts, setPosts] = useState<BlogPost[]>(
+    cachedBlogPosts() ?? initial.posts ?? [],
+  );
+  const [loading, setLoading] = useState(!cachedBlogPosts() && !initial.posts);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
   useEffect(() => {
     let active = true;
-    if (!initial.posts) setLoading(true);
+    const available = cachedBlogPosts();
+    if (available) setPosts(available);
+    // Refresh in the background; never replace a readable article with a spinner.
+    setLoading(!available && !initial.posts && !blogPosts.length);
     setError("");
-    void api<{ posts: BlogPost[] }>("/blog/posts")
-      .then((data) => {
-        if (active) setPosts(data.posts);
+    void loadBlogPosts(retry > 0)
+      .then((posts) => {
+        if (active) setPosts(posts);
       })
       .catch((e) => {
         if (active) setError(messageOf(e));
@@ -100,7 +105,7 @@ export function BlogPage({ detail = false }: { detail?: boolean }) {
     };
   }, [title, description, slug, detail, !!post, loading]);
   if (loading) return <div className="loading-state">{at("处理中")}</div>;
-  if (error && (!initial.posts || (detail && !post)))
+  if (error && (!blogPosts.length || (detail && !post)))
     return (
       <div className="blog-page">
         <PageBack fallbackTo="/blog" />

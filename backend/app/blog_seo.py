@@ -98,7 +98,8 @@ class BlogSeo:
                     "defaultDescription": t["defaultDescription"],
                 }
             ),
-            ensure_ascii=True,
+            ensure_ascii=False,
+            separators=(",", ":"),
         )
         payload = (
             payload.replace("<", "\\u003c")

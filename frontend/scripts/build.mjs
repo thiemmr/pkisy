@@ -94,6 +94,13 @@ if (!catalogOnly) {
         `<div id="root" data-prerendered="home">${markup}</div>`,
       );
     writeFileSync("dist/home.html", html);
+    writeFileSync(
+      "dist/price.html",
+      template.replace(
+        '<div id="root"></div>',
+        `<div id="root" data-prerendered="price">${renderHome("/price")}</div>`,
+      ),
+    );
     const defaultTitle = template.match(/<title>(.*?)<\/title>/s)[1];
     const defaultDescription = template.match(
       /name="description"\s+content="([^"]*)"/s,
