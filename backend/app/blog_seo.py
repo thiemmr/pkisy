@@ -56,7 +56,7 @@ class BlogSeo:
                     t["section" if s["title"][0] else "untitledSection"],
                     {
                         "HEADING": escape(s["title"][0]),
-                        "BODY": escape(s["body"][0]),
+                        "BODY": s["body_html"][0],
                     },
                 )
                 for s in post["sections"]

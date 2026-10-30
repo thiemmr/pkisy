@@ -12,10 +12,8 @@ import "./admin.css";
 const empty = {
   title: "",
   slug: "",
-  category: "",
   description: "",
   body: "",
-  theme: "yellow",
 };
 
 export function AdminBlogPage() {
@@ -136,7 +134,11 @@ export function AdminBlogPage() {
           <BookOpen size={30} />
           {t("博客管理")}
         </h1>
-        <p>{t("发布后所有访客均可阅读。正文保留换行，按原文显示。")}</p>
+        <p>
+          {t(
+            "发布后所有访客均可阅读。正文支持 Markdown：标题、列表、链接、代码块和表格。",
+          )}
+        </p>
       </div>
       {success && (
         <p role="status" className="admin-success">
@@ -173,28 +175,6 @@ export function AdminBlogPage() {
           <p id="blog-slug-help" className="admin-note">
             {t("留空自动生成，仅限小写字母、数字和连字符。")}
           </p>
-          <div className="admin-form-row">
-            <label>
-              {t("分类")}
-              <input
-                required
-                maxLength={60}
-                value={form.category}
-                onChange={(e) => setForm({ ...form, category: e.target.value })}
-              />
-            </label>
-            <label>
-              {t("卡片颜色")}
-              <select
-                value={form.theme}
-                onChange={(e) => setForm({ ...form, theme: e.target.value })}
-              >
-                <option value="yellow">{t("黄色")}</option>
-                <option value="pink">{t("粉色")}</option>
-                <option value="blue">{t("蓝色")}</option>
-              </select>
-            </label>
-          </div>
           <label>
             {t("摘要")}
             <textarea
@@ -220,8 +200,8 @@ export function AdminBlogPage() {
           <button
             className="button primary"
             disabled={
-              ![form.title, form.category, form.description, form.body].every(
-                (value) => value.trim(),
+              ![form.title, form.description, form.body].every((value) =>
+                value.trim(),
               )
             }
           >
@@ -251,9 +231,7 @@ export function AdminBlogPage() {
           <article key={post.slug}>
             <div>
               <h3>{bt(post.title)}</h3>
-              <p>
-                {bt(post.category)} · /blog/{post.slug}
-              </p>
+              <p>/blog/{post.slug}</p>
             </div>
             <div className="admin-blog-actions">
               <Link className="button secondary" to={`/blog/${post.slug}`}>

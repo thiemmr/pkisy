@@ -1,6 +1,8 @@
 """Persistent public stories with session-authorized administrator publishing."""
 
 from typing import Literal
+from functools import lru_cache
+from markdown_it import MarkdownIt
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import Field, field_validator
@@ -17,7 +19,7 @@ class PublishInput(StrictModel):
     slug: str = Field(min_length=1, max_length=100, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
     title: str = Field(min_length=1, max_length=160)
     description: str = Field(min_length=1, max_length=500)
-    category: str = Field(min_length=1, max_length=60)
+    category: str = Field(default="", max_length=60)
     body: str = Field(min_length=1, max_length=50000)
     theme: Literal["yellow", "pink", "blue"] = "yellow"
 
@@ -41,8 +43,21 @@ class PublishInput(StrictModel):
         }
 
 
+@lru_cache(maxsize=256)
+def render_body(body):
+    # Raw HTML is escaped and unsafe URL schemes are rejected by the parser.
+    return MarkdownIt("commonmark", {"html": False, "breaks": True}).enable(
+        ["table", "strikethrough"]
+    ).render(body)
+
+
 def serialize(post):
-    return {**post.content, "slug": post.slug, "created_at": as_utc(post.created_at)}
+    sections = [
+        {**section, "body_html": [render_body(body) for body in section["body"]]}
+        for section in post.content["sections"]
+    ]
+    return {**post.content, "sections": sections, "slug": post.slug,
+            "created_at": as_utc(post.created_at)}
 
 
 def published_posts(db):

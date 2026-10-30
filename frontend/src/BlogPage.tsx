@@ -1,11 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import {
-  ArrowRight,
-  BookOpen,
-  MessageCircle,
-  Sparkles,
-  Users,
-} from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { CharacterFace } from "./Avatar";
 import { PageBack } from "./PageBack";
@@ -18,16 +12,8 @@ declare const __PUBLIC_SITE_URL__: string;
 
 export function BlogCard({ post }: { post: BlogPost }) {
   const t = useBlogText();
-  const Icon = { yellow: Sparkles, pink: Users, blue: MessageCircle }[
-    post.theme
-  ];
   return (
-    <article className={`blog-card blog-${post.theme}`}>
-      <div className="blog-card-art" aria-hidden="true">
-        <Icon size={42} strokeWidth={1.5} />
-        <CharacterFace index={{ yellow: 5, pink: 2, blue: 0 }[post.theme]} />
-      </div>
-      <span className="blog-category">{t(post.category)}</span>
+    <article className="blog-card">
       <h2>
         <Link to={`/blog/${post.slug}`}>{t(post.title)}</Link>
       </h2>
@@ -150,9 +136,6 @@ export function BlogPage({ detail = false }: { detail?: boolean }) {
         <>
           <article className="blog-article">
             <header className="blog-article-heading">
-              <span className={`blog-category blog-${post.theme}`}>
-                {t(post.category)}
-              </span>
               <h1>{t(post.title)}</h1>
               <p>{t(post.description)}</p>
             </header>
@@ -222,7 +205,14 @@ export function BlogSection({
   return (
     <section>
       {t(section.title) && <h2>{t(section.title)}</h2>}
-      <p>{t(section.body)}</p>
+      {section.body_html ? (
+        <div
+          className="blog-markdown"
+          dangerouslySetInnerHTML={{ __html: t(section.body_html) }}
+        />
+      ) : (
+        <p>{t(section.body)}</p>
+      )}
     </section>
   );
 }

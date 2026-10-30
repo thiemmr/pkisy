@@ -183,11 +183,12 @@ const words: Record<string, [string, string, string]> = {
   黄色: ["Yellow", "イエロー", "노란색"],
   粉色: ["Pink", "ピンク", "분홍색"],
   蓝色: ["Blue", "ブルー", "파란색"],
-  "发布后所有访客均可阅读。正文保留换行，按原文显示。": [
-    "Published posts are public. Line breaks and the original language are preserved.",
-    "公開後は誰でも閲覧できます。改行と言語はそのまま表示されます。",
-    "게시된 글은 누구나 읽을 수 있습니다. 줄바꿈과 원문 언어가 유지됩니다.",
-  ],
+  "发布后所有访客均可阅读。正文支持 Markdown：标题、列表、链接、代码块和表格。":
+    [
+      "Published posts are public. Markdown supports headings, lists, links, code blocks and tables.",
+      "公開後は誰でも閲覧できます。本文は Markdown の見出し、リスト、リンク、コードブロック、表に対応しています。",
+      "게시된 글은 누구나 읽을 수 있습니다. 본문은 Markdown 제목, 목록, 링크, 코드 블록, 표를 지원합니다.",
+    ],
   已发布博客: ["Published posts", "公開済みの記事", "게시된 글"],
   暂无博客: ["No posts yet", "記事はまだありません", "아직 글이 없어요"],
   查看文章: ["View post", "記事を見る", "글 보기"],

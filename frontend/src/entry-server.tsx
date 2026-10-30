@@ -75,10 +75,22 @@ export function blogTemplates() {
       ]),
     ),
     section: fragment(
-      <BlogSection section={{ title: copy("HEADING"), body: copy("BODY") }} />,
+      <BlogSection
+        section={{
+          title: copy("HEADING"),
+          body: copy("BODY"),
+          body_html: copy("BODY"),
+        }}
+      />,
     ),
     untitledSection: fragment(
-      <BlogSection section={{ title: ["", "", "", ""], body: copy("BODY") }} />,
+      <BlogSection
+        section={{
+          title: ["", "", "", ""],
+          body: copy("BODY"),
+          body_html: copy("BODY"),
+        }}
+      />,
     ),
     example: fragment(<BlogExample copy={copy("EXAMPLE_BODY")} />),
     title: `${blogUi.label[0]} | Piksy`,

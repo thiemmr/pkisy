@@ -43,10 +43,18 @@ for (const width of [390, 1280]) {
       const post: BlogPost = {
         slug: body.slug,
         title: copy(body.title),
-        category: copy(body.category),
+        category: copy(""),
         description: copy(body.description),
-        theme: body.theme,
-        sections: [{ title: copy(""), body: copy(body.body) }],
+        theme: "yellow",
+        sections: [
+          {
+            title: copy(""),
+            body: copy(body.body),
+            body_html: copy(
+              "<h2>Markdown heading</h2><p><strong>Bold text</strong></p><ul><li>First item</li></ul><p>&lt;script&gt;window.blogInjected = true&lt;/script&gt;</p>",
+            ),
+          },
+        ],
       };
       posts = [post];
       return route.fulfill({ status: 201, json: { post } });
@@ -73,12 +81,13 @@ for (const width of [390, 1280]) {
     await page
       .getByLabel("Post title", { exact: true })
       .fill("A new gathering");
-    await page.getByLabel("Category", { exact: true }).fill("Friends");
+    await expect(page.getByLabel("Category", { exact: true })).toHaveCount(0);
+    await expect(page.getByLabel("Card color", { exact: true })).toHaveCount(0);
     await page
       .getByLabel("Summary", { exact: true })
       .fill("Ideas for a fun evening.");
     const content =
-      "First paragraph.\n\n<script>window.blogInjected = true</script>";
+      "## Markdown heading\n\n**Bold text**\n\n- First item\n\n<script>window.blogInjected = true</script>";
     await page
       .getByRole("textbox", { name: "Body", exact: true })
       .fill(content);
@@ -103,10 +112,14 @@ for (const width of [390, 1280]) {
     await expect(
       page.getByRole("heading", { name: "A new gathering", exact: true }),
     ).toBeVisible();
-    await expect(page.locator(".blog-prose p")).toHaveText(content);
+    await expect(page.locator(".blog-prose h2")).toHaveText("Markdown heading");
+    await expect(page.locator(".blog-prose strong")).toHaveText("Bold text");
+    await expect(page.locator(".blog-prose li")).toHaveText("First item");
     await expect(page.locator(".blog-prose script")).toHaveCount(0);
     await page.reload();
-    await expect(page.locator(".blog-prose p")).toHaveText(content);
+    await expect(page.locator(".blog-prose h2")).toHaveText("Markdown heading");
+    await expect(page.locator(".blog-prose strong")).toHaveText("Bold text");
+    await expect(page.locator(".blog-prose li")).toHaveText("First item");
     await page.goto("/admin/blog");
     await page
       .getByRole("button", { name: "Delete post", exact: true })

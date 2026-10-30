@@ -39,7 +39,7 @@ def test_published_html_metadata_and_immediate_delete(accounts):
     assert 'href="https://www.piksy.party/blog/a-new-story"' in head
     assert 'content="A &amp; B &quot;summary&quot;"' in head
     assert 'data-prerendered="blog"' in html
-    assert "&lt;script&gt;alert(1)&lt;/script&gt; __PIKSY_CARDS__" in html
+    assert "&lt;script&gt;alert(1)&lt;/script&gt; <strong>PIKSY_CARDS</strong>" in html
     assert "<script>alert(1)</script>" not in html
     raw = re.search(
         r'<script type="application/json" id="blog-data">(.*?)</script>', html
@@ -101,3 +101,22 @@ def test_local_templates_never_publish_production_canonical(accounts, tmp_path):
     assert response.headers["x-robots-tag"] == "noindex"
     assert b'rel="canonical"' not in response.body
     assert not ElementTree.fromstring(seo.sitemap().body).findall("{*}url")
+
+
+def test_markdown_without_category_or_color(accounts):
+    admin = accounts[0]
+    body = {"slug": "markdown-story", "title": "Markdown", "description": "Summary",
+            "body": "## Heading\n\n**Bold** and *italic*\n\n- One\n- Two\n\n> Quote\n\n```python\nprint(1)\n```\n\n| Name | Value |\n| --- | --- |\n| A | B |\n\n[Safe](https://example.com)\n\n[Bad](javascript:alert(1))\n\n<img src=x onerror=alert(1)>"}
+    response = admin.post("/api/admin/blog/posts", json=body)
+    assert response.status_code == 201, response.text
+    rendered = response.json()["post"]["sections"][0]["body_html"][0]
+    for markup in ["<h2>Heading</h2>", "<strong>Bold</strong>", "<em>italic</em>",
+                   "<li>One</li>", "<blockquote>", '<code class="language-python">',
+                   "<table>", '<a href="https://example.com">Safe</a>']:
+        assert markup in rendered
+    assert '<img src=x' not in rendered
+    assert 'href="javascript:' not in rendered
+    page = admin.get("/blog/markdown-story").text
+    assert rendered in page
+    assert 'class="blog-category' not in page
+    assert 'class="blog-card blog-' not in page

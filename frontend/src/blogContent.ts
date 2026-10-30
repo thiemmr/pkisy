@@ -5,6 +5,7 @@ type Copy = readonly [string, string, string, string];
 interface BlogSection {
   title: Copy;
   body: Copy;
+  body_html?: Copy;
 }
 export interface BlogPost {
   slug: string;

@@ -54,7 +54,7 @@ Docker 通过 Python 临时阶段导出注册表，最终仍只有原来的 Pyth
 
 构建沿用 Vite SSR 导出的 `BlogPage`、卡片、正文段落、示例、布局和现有文案，生成可填充的模板。生产运行仍只有 FastAPI，不新增 Node 服务或发布时构建任务。镜像、start.ps1、Compose 和 release 流程沿用原构建，自动携带新模板，无需新环境变量或数据库迁移。
 
-`/blog` 和 `/blog/{slug}` 每次请求都通过与公开 API 相同的 `published_posts()` 查询当前文章；正文、相关链接、title、description、canonical 和首屏 JSON 来自同一次数据快照。FastAPI 对 HTML 文本和属性转义，并对 JSON 中的 `<`、`>`、`&` 做安全编码。正文中的 HTML 不执行，类似模板变量的文字不被再次解释。
+`/blog` 和 `/blog/{slug}` 每次请求都通过与公开 API 相同的 `published_posts()` 查询当前文章；正文、相关链接、title、description、canonical 和首屏 JSON 来自同一次数据快照。FastAPI 对 HTML 文本和属性转义，并对 JSON 中的 `<`、`>`、`&` 做安全编码。正文使用 markdown-it-py 渲染 Markdown，支持标题、列表、引用、链接、图片、代码块、表格和删除线，并保留普通换行。HTML 原文被转义，危险链接协议被拒绝；相同的 body_html 同时用于首屏 HTML 和浏览器显示。渲染结果按原文在内存中缓存，类似模板变量的文字不被再次解释。博客发布表单不再要求分类或卡片颜色，公开卡片使用统一的中性样式。
 
 客户端读取公开首屏快照，以英语、未登录状态 hydrateRoot 接管，之后恢复语言、主题和账号，并请求 API 更新文章。内部导航继续使用同一 BlogPage；离开博客会清理其 canonical 和元信息。首页的预渲染及其他路由 createRoot 流程保留。
 
