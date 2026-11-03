@@ -6,14 +6,14 @@ from test_auth import setup  # noqa: F401
 @pytest.mark.parametrize(
     "value,visible",
     [
-        (None, False),
+        (None, True),
         ("false", False),
         ("true", True),
         (" TRUE ", True),
         ("invalid", False),
     ],
 )
-def test_email_login_visibility_defaults_hidden_and_is_explicit(
+def test_email_login_visibility_defaults_visible_and_can_be_disabled(
     setup, monkeypatch, value, visible
 ):
     client, *_ = setup

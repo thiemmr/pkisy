@@ -14,13 +14,13 @@ from test_email_auth import mailbox, request_code  # noqa: F401
 PASSWORD = "Friends party 2026!"
 
 
-def test_email_registration_defaults_closed_and_can_be_reopened(monkeypatch):
+def test_email_registration_defaults_open_and_can_be_disabled(monkeypatch):
     from app.email_auth import MailSettings
 
     monkeypatch.delenv("AUTH_EMAIL_REGISTRATION_ENABLED", raising=False)
-    assert MailSettings.from_env().registration_enabled is False
-    monkeypatch.setenv("AUTH_EMAIL_REGISTRATION_ENABLED", "true")
     assert MailSettings.from_env().registration_enabled is True
+    monkeypatch.setenv("AUTH_EMAIL_REGISTRATION_ENABLED", "false")
+    assert MailSettings.from_env().registration_enabled is False
 
 
 @pytest.mark.parametrize("intent", ["register", "continue"])

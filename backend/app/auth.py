@@ -486,7 +486,7 @@ class Identity:
                     "user": user_view(user) if user else None,
                     "is_admin": self.is_admin(user),
                     "google_enabled": self.settings.configured,
-                    "email_login_visible": os.getenv("AUTH_EMAIL_LOGIN_VISIBLE", "false")
+                    "email_login_visible": os.getenv("AUTH_EMAIL_LOGIN_VISIBLE", "true")
                     .strip()
                     .lower()
                     == "true",

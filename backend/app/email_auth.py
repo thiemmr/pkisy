@@ -100,7 +100,7 @@ class MailSettings:
             tls=os.getenv("SMTP_TLS", "starttls"),
             resend_api_key=os.getenv("RESEND_API_KEY", ""),
             resend_sender=os.getenv("RESEND_FROM", ""),
-            registration_enabled=os.getenv("AUTH_EMAIL_REGISTRATION_ENABLED", "false")
+            registration_enabled=os.getenv("AUTH_EMAIL_REGISTRATION_ENABLED", "true")
             .strip()
             .lower()
             == "true",

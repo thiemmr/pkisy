@@ -463,7 +463,7 @@ test("forgot password checks the code before showing passwords and returns to si
   await expect(page.locator('input[type="password"]')).toHaveCount(0);
   await page.getByLabel("邮箱地址", { exact: true }).fill(user.email);
   await page.getByRole("button", { name: "发送验证码", exact: true }).click();
-  await expect(page.getByRole("status")).toHaveText(
+  await expect(page.getByRole("dialog").getByRole("status")).toHaveText(
     "如果此邮箱存在账号，我们将发送验证码。",
   );
   await expect(page.locator('input[type="password"]')).toHaveCount(0);
